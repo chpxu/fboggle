@@ -118,7 +118,7 @@ contains
 
         current_word(depth:depth) = letter_grid(row, column)
         prefix = current_word(1:depth)
-        first_match = lower_bound(prefix, word_count, local_words)
+        first_match = lower_bound(prefix, word_count, dictionary)
         !print *, first_match, depth, prefix
         if (first_match > word_count) return
         if (dictionary(first_match) (1:depth) /= prefix(1:depth)) return
@@ -213,7 +213,7 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
     subroutine sort_found_words(words, found_word_count)
-        use global_module, only: word_count, idp
+        use global_module, only:  idp
         implicit none
         character(len=*), intent(inout) :: words(:)
         integer(idp), intent(in) :: found_word_count

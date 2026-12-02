@@ -43,10 +43,10 @@ contains
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
   !!   02/12/2026 chpxu: move to char_module
-    pure integer(idp) function lower_bound(string, word_count, word_array)
+    pure integer(idp) function lower_bound(string, word_count, dictionary)
         implicit none
         character(len=*), intent(in) :: string
-        character(len=*), intent(in) :: word_array(:)
+        character(len=*), intent(in) :: dictionary(:)
         integer(idp), intent(in) :: word_count
         ! Local variables
         integer(idp) :: low, mid, high
@@ -55,7 +55,7 @@ contains
         high = word_count + 1
         do while (low < high)
             mid = (low + high)/2
-            if (word_array(mid) < string) then
+            if (dictionary(mid) < string) then
                 low = mid + 1
             else
                 high = mid
