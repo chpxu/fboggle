@@ -14,10 +14,12 @@
 !!  CREATION DATE
 !!   27/11/2026
 !!  MODIFICATION HISTORY
+!!   02/12/2026 chpxu: io variables per subroutine 
 module read_module
    
-  use global, only: letter_grid, grid_size, tile_len, idp, MAX_WORD_LENGTH, &
-    dictionary, word_count, error_unit
+  use global_module, only: letter_grid, grid_size, tile_len, MAX_WORD_LENGTH, &
+    MIN_WORD_LENGTH, dictionary, word_count, error_unit, idp, rdp
+  use char_module, only: to_lower
   implicit none
   private 
   public :: load_dictionary, read_params
@@ -43,38 +45,40 @@ module read_module
   !!   21/11/2026
   !!  MODIFICATION HISTORY
   !!   27/11/2026 chpxu: move to read_module.f90
-   subroutine load_dictionary(filename)
+   subroutine load_dictionary(filename, dict_unit, dict_stat)
 
-      use, intrinsic :: iso_fortran_env, idp => int64
-      use global, only: dictionary, word_count
       implicit none
-      character(len=*), intent(in) :: filename
+
+      character(len=256), intent(in) :: filename
+      integer(idp), intent(inout) :: dict_unit
+      integer(idp), intent(inout) :: dict_stat
+      
+      ! Local variables 
       character(len=256) :: raw_word, trimmed
-      integer(idp) :: iounit, ios
       integer(idp) :: word_length, line_count
       logical :: alpha
 
-      open (newunit=iounit, file=filename, status="old", action="read", iostat=ios)
-      if (ios /= 0) then
-         print '(/2x, 2A)', 'Cannot open dictionary file: ', filename
+      open (newunit=dict_unit, file=filename, status="old", action="read", iostat=dict_stat)
+      if (dict_stat /= 0) then
+         print '(/2x, A)', 'Cannot open dictionary file: '
          call abort
       end if
       ! Read file twice: once to set word_count and second to store words
-      ! Dictionary file assumed one word per line, letters only
+      ! dictionary file assumed one word per line, letters only
       word_count = 0
       line_count = 0
       do
-         read (iounit, *, iostat=ios) raw_word
-         if (ios /= 0) exit
+      read (dict_unit, *, iostat=dict_stat) raw_word
+         if (dict_stat /= 0) exit
          line_count = line_count + 1
       end do
-      rewind (iounit)
+      rewind (dict_unit)
       raw_word = ""
       if (allocated(dictionary)) deallocate (dictionary)
       allocate (dictionary(line_count))
       do
-         read (iounit, *, iostat=ios) raw_word
-         if (ios /= 0) exit
+         read (dict_unit, *, iostat=dict_stat) raw_word
+         if (dict_stat /= 0) exit
          trimmed = to_lower(adjustl(raw_word))
          word_length = len_trim(trimmed)
          ! In Boggle, normally 3 letter words is the minimum
@@ -87,7 +91,7 @@ module read_module
          if (.not. alpha) cycle
          dictionary(word_count) = trimmed(1:word_length)
       end do
-      close (iounit)
+      close (dict_unit)
    end subroutine load_dictionary
 
 ! -------------------------------------------------------------------
@@ -106,7 +110,8 @@ module read_module
   !!    a b c d  ! grid_size entries
   !!    a b c d  ! grid_size entries
   !!    a b c d  ! grid_size entries
-  !!    where a b c d are letters of the alphabet. The letters MUST be space-separated. Any tile may contain multiple letters, so
+  !!    where a b c d are letters of the alphabet. The letters MUST be space-separated. 
+  !!    Any tile may contain multiple letters, so
   !!    a b qu d
   !!    a b c d
   !!    a b c d
@@ -123,20 +128,21 @@ module read_module
   !!   23/11/2026 chpxu: Correctly interpret grid_size and close iounit;
   !!   24/11/2026 chpxu: Allow multi-letter tiles and introduce error_unit
   !!   27/11/2026 chpxu: move to read_module.f90
-   subroutine read_params(filename)
+   subroutine read_params(filename, param_unit, param_stat)
       implicit none
       character(len=256), intent(in) :: filename
+      integer(idp), intent(inout) :: param_unit
+      integer(idp), intent(inout) :: param_stat
 
-      integer(idp) :: iounit, ios
       integer(idp) :: row_index, column_index
-      ! This iounit is params.txt
+      ! This param_unit is params.txt
       ! First number: grid_size, then letter grid
-      open (newunit=iounit, file=filename, status="old", action="read", iostat=ios)
-      if (ios /= 0) call abort
-      read (iounit, *, iostat=ios) grid_size
+      open (newunit=param_unit, file=filename, status="old", action="read", iostat=param_stat)
+      if (param_stat /= 0) call abort
+      read (param_unit, *, iostat=param_stat) grid_size
       if (grid_size <= 1) stop "Grid size cannot be 1 or smaller"
       if (allocated(letter_grid)) deallocate (letter_grid)
-      read (iounit, *, iostat=ios) tile_len
+      read (param_unit, *, iostat=param_stat) tile_len
       if (tile_len < 1) then
          write (error_unit, *) "read_params: minimum 1 letter per tile"
       end if ! if not min 1 letter per tile
@@ -147,8 +153,8 @@ module read_module
 
       allocate (character(len=tile_len) :: letter_grid(grid_size, grid_size))
       do row_index = 1, grid_size
-         read (iounit, *, iostat=ios) letter_grid(row_index, :)
-         if (ios /= 0) then
+         read (param_unit, *, iostat=param_stat) letter_grid(row_index, :)
+         if (param_stat /= 0) then
             write (error_unit, *) 'Grid row supplied shorter than grid_size.'
             stop 1
          end if ! if not enough letters
@@ -158,6 +164,6 @@ module read_module
             letter_grid(row_index, column_index) = to_lower(letter_grid(row_index, column_index))
          end do
       end do ! end do to_lower
-      close (iounit)
+      close (param_unit)
    end subroutine read_params
   end module read_module

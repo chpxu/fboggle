@@ -1,19 +1,7 @@
-module global
-   use, intrinsic :: iso_fortran_env, only: error_unit, idp => int64
-   implicit none
-   integer, parameter :: MAX_WORD_LENGTH = 32
-   integer, parameter :: MIN_WORD_LENGTH = 3
-
-   character(len=MAX_WORD_LENGTH), allocatable :: dictionary(:)
-   character(len=MAX_WORD_LENGTH), allocatable :: found_words(:)
-   character(len=:), allocatable :: letter_grid(:, :)
-
-   integer :: grid_size, tile_len, word_count
-end module global
-
 program Boggle
-   use global
+   use global_module
    use read_module
+   use char_module
    implicit none
    character(len=256) :: dictionary_file, params_file, output_file
    character(len=MAX_WORD_LENGTH) :: tword
@@ -21,18 +9,26 @@ program Boggle
    integer(idp) :: outputios, outputunit
    integer(idp) :: found_count, tcount, merge_position, start_row, start_column, start_index, local_depth
    integer(idp) ::  i
+   integer(idp) :: dict_unit, dict_ios, param_unit, param_ios
+
    logical, allocatable :: tvisited(:, :)
+   
+
+
+
+   dict_unit = 1 
+   param_unit = 2
    dictionary_file = 'dictionary.txt'
    if (command_argument_count() >= 1) then
       call get_command_argument(1, dictionary_file)
    end if
-   call load_dictionary(dictionary_file)
+   call load_dictionary(dictionary_file, dict_unit, dict_ios)
    ! For parameters, default to params.txt, otherwise load user-supplied file params_file
    params_file = 'params.txt'
    if (command_argument_count() >= 2) then
       call get_command_argument(2, params_file)
    end if
-   call read_params(params_file)
+   call read_params(params_file, param_unit, param_ios)
    allocate (found_words(size(dictionary)*grid_size))
    found_count = 0
    !$omp parallel private(tvisited, tword, twords, tcount, merge_position, start_row, start_column)
@@ -101,7 +97,7 @@ contains
   !!    A thread's store of words it has found
   !!  USES
   !!    intrinsic, iso_fortran_env, idp => int64
-  !!    global, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH
+  !!    global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH
   !!  AUTHOR
   !!   chpxu
   !!  CREATION DATE
@@ -111,7 +107,7 @@ contains
    recursive subroutine word_search(row, column, depth, &
                                     current_word, visited, local_words, local_count)
 
-      use global, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, idp
+      use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, idp
       implicit none
       integer(idp), intent(in) :: row, column, depth
       character(len=MAX_WORD_LENGTH), intent(inout) :: current_word
@@ -125,7 +121,7 @@ contains
 
       current_word(depth:depth) = letter_grid(row, column)
       prefix = current_word(1:depth)
-      first_match = lower_bound(prefix)
+      first_match = lower_bound(prefix, word_count, local_words)
       !print *, first_match, depth, prefix
       if (first_match > word_count) return
       if (dictionary(first_match) (1:depth) /= prefix(1:depth)) return
@@ -172,7 +168,7 @@ contains
   !!        Word to add to array
   !!  USES
   !!    iso_fortran_env, idp => int64
-  !!    global, only: MAX_WORD_LENGTH
+  !!    global_module, only: MAX_WORD_LENGTH
   !!  AUTHOR
   !!   chpxu
   !!  CREATION DATE
@@ -181,7 +177,7 @@ contains
   !!   23/11/2026 chpxu: iso_fortran_env int64
    subroutine append_words_local(words, local_word_count, candidate)
 
-      use global, only: MAX_WORD_LENGTH, idp
+      use global_module, only: MAX_WORD_LENGTH, idp
       implicit none
       character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
       integer(idp), intent(inout) :: local_word_count
@@ -198,83 +194,7 @@ contains
       words(local_word_count) = candidate
    end subroutine append_words_local
 
-   ! -------------------------------------------------------------------
-   ! function lower_bound
-   ! -------------------------------------------------------------------
-  !!  NAME
-  !!    lower_bound
-  !!  USAGE
-  !!    lower_bound(string)
-  !!  PURPOSE
-  !!    Checks whether common substring relative to a dictionary word
-  !!  INPUTS
-  !!    character(len=*), intent(in) :: string
-  !!         String to compare (thread private copy)
-  !!  USES
-  !!    iso_fortran_env, idp => int64
-  !!    global, only: dictionary
-  !!  AUTHOR
-  !!   chpxu
-  !!  CREATION DATE
-  !!   22/11/2026
-  !!  MODIFICATION HISTORY
-  !!   23/11/2026 chpxu: iso_fortran_env int64
-   integer(idp) function lower_bound(string)
-      use, intrinsic :: iso_fortran_env, idp => int64
-      use global, only: dictionary
-      implicit none
-      character(len=*), intent(in) :: string
-      integer(idp) :: low, mid, high
-
-      low = 1
-      high = word_count + 1
-      do while (low < high)
-         mid = (low + high)/2
-         if (dictionary(mid) < string) then
-            low = mid + 1
-         else
-            high = mid
-         end if
-
-      end do
-      lower_bound = low
-   end function lower_bound
-
-      ! -------------------------------------------------------------------
-   ! function to_lower
-   ! -------------------------------------------------------------------
-  !!  NAME
-  !!   to_lower - lowercase a string
-  !!  USAGE
-  !!    to_lower(text)
-  !!  PURPOSE
-  !!    Turns all characters of a string lowercase
-  !!  INPUTS
-  !!  character(len=*), intent(in) :: text
-  !!    String to lowercase
-  !!  USES
-  !!  AUTHOR
-  !!   chpxu
-  !!  CREATION DATE
-  !!   21/11/2026
-  !!  MODIFICATION HISTORY
-   function to_lower(text) result(lowered)
-      use, intrinsic :: iso_fortran_env, idp => int64
-      implicit none
-      character(len=*), intent(in) :: text
-      character(len=len(text)) :: lowered
-      integer(idp) :: char_position
-
-      lowered = text
-      do char_position = 1, len(text)
-         if (lowered(char_position:char_position) >= 'A' .and. &
-             lowered(char_position:char_position) <= 'Z') then
-            lowered(char_position:char_position) = &
-               achar(iachar(lowered(char_position:char_position)) + 32)
-         end if
-      end do
-   end function to_lower
-
+   
    
    ! -------------------------------------------------------------------
    ! subroutine sort_found_words
@@ -291,15 +211,14 @@ contains
   !!   integer, intent(in) :: found_word_count
   !!      Total number of words found (including duplicates)
   !!  USES
-  !!   global, only: word_count - total found word count
+  !!   global_module, only: word_count - total found word count
   !!  AUTHOR
   !!   chpxu
   !!  CREATION DATE
   !!   22/11/2026
   !!  MODIFICATION HISTORY
    subroutine sort_found_words(words, found_word_count)
-      use, intrinsic :: iso_fortran_env, idp => int64
-      use global, only: word_count
+      use global_module, only: word_count, idp 
       implicit none
       character(len=*), intent(inout) :: words(:)
       integer(idp), intent(in) :: found_word_count
@@ -343,15 +262,16 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: Return if word_count is <2
-   subroutine remove_duplicates(words, word_count)
-      use, intrinsic :: iso_fortran_env, idp => int64
-      implicit none
+   subroutine remove_duplicates(words, found_word_count)
+      
+      use global_module, only:  idp 
+     implicit none
       character(len=*), intent(inout) :: words(:)
-      integer(idp), intent(inout) :: word_count
+      integer(idp), intent(inout) :: found_word_count
 
       ! Local variables
       integer(idp) :: position, nunique
-      if (word_count < 2) return
+      if (found_word_count < 2) return
       nunique = 1
       do position = 1, word_count
          if (words(position) /= words(nunique)) then
@@ -359,6 +279,6 @@ contains
             words(nunique) = words(position)
          end if
       end do
-      word_count = nunique
+      found_word_count = nunique
    end subroutine remove_duplicates
 end program Boggle

@@ -1,2 +1,15 @@
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
-add_executable(fboggle boggle.f90 read_module.f90)
+
+add_library(boggle)
+target_sources(boggle
+  PRIVATE
+    global_module.f90
+    read_module.f90
+    char_module.f90
+)
+set_target_properties(boggle PROPERTIES 
+  Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/modules"
+)
+target_include_directories(boggle PUBLIC "${CMAKE_BINARY_DIR}/modules")
+add_executable(fboggle boggle.f90)
+target_link_libraries(fboggle PRIVATE boggle)
