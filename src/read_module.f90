@@ -4,27 +4,27 @@
 ! read_module
 ! -----------------------------------------------------------------------------
 !!  NAME
-!!   read_module - contains all routines needed to read and analyse Boggle data 
+!!   read_module - contains all routines needed to read and analyse Boggle data
 !!  PURPOSE
-!!   Processes dictionaries and Boggle parameters 
+!!   Processes dictionaries and Boggle parameters
 !!  USES
-!!   global 
+!!   global
 !!  AUTHOR
 !!   chpxu
 !!  CREATION DATE
 !!   27/11/2026
 !!  MODIFICATION HISTORY
-!!   02/12/2026 chpxu: io variables per subroutine 
+!!   02/12/2026 chpxu: io variables per subroutine
 module read_module
-   
-  use global_module, only: letter_grid, grid_size, tile_len, MAX_WORD_LENGTH, &
-    MIN_WORD_LENGTH, dictionary, word_count, error_unit, idp, rdp
-  use char_module, only: to_lower
-  implicit none
-  private 
-  public :: load_dictionary, read_params
-  contains 
-  ! -------------------------------------------------------------------
+
+   use global_module, only: letter_grid, grid_size, tile_len, MAX_WORD_LENGTH, &
+                            MIN_WORD_LENGTH, dictionary, word_count, error_unit, idp, rdp
+   use char_module, only: to_lower
+   implicit none
+   private
+   public :: load_dictionary, read_params
+contains
+   ! -------------------------------------------------------------------
    ! subroutine load_dictionary
    ! -------------------------------------------------------------------
   !!  NAME
@@ -52,8 +52,8 @@ module read_module
       character(len=256), intent(in) :: filename
       integer(idp), intent(inout) :: dict_unit
       integer(idp), intent(inout) :: dict_stat
-      
-      ! Local variables 
+
+      ! Local variables
       character(len=256) :: raw_word, trimmed
       integer(idp) :: word_length, line_count
       logical :: alpha
@@ -68,7 +68,7 @@ module read_module
       word_count = 0
       line_count = 0
       do
-      read (dict_unit, *, iostat=dict_stat) raw_word
+         read (dict_unit, *, iostat=dict_stat) raw_word
          if (dict_stat /= 0) exit
          line_count = line_count + 1
       end do
@@ -110,7 +110,7 @@ module read_module
   !!    a b c d  ! grid_size entries
   !!    a b c d  ! grid_size entries
   !!    a b c d  ! grid_size entries
-  !!    where a b c d are letters of the alphabet. The letters MUST be space-separated. 
+  !!    where a b c d are letters of the alphabet. The letters MUST be space-separated.
   !!    Any tile may contain multiple letters, so
   !!    a b qu d
   !!    a b c d
@@ -166,4 +166,4 @@ module read_module
       end do ! end do to_lower
       close (param_unit)
    end subroutine read_params
-  end module read_module
+end module read_module

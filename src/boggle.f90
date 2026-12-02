@@ -12,11 +12,8 @@ program Boggle
    integer(idp) :: dict_unit, dict_ios, param_unit, param_ios
 
    logical, allocatable :: tvisited(:, :)
-   
 
-
-
-   dict_unit = 1 
+   dict_unit = 1
    param_unit = 2
    dictionary_file = 'dictionary.txt'
    if (command_argument_count() >= 1) then
@@ -194,8 +191,6 @@ contains
       words(local_word_count) = candidate
    end subroutine append_words_local
 
-   
-   
    ! -------------------------------------------------------------------
    ! subroutine sort_found_words
    ! -------------------------------------------------------------------
@@ -218,7 +213,7 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
    subroutine sort_found_words(words, found_word_count)
-      use global_module, only: word_count, idp 
+      use global_module, only: word_count, idp
       implicit none
       character(len=*), intent(inout) :: words(:)
       integer(idp), intent(in) :: found_word_count
@@ -263,9 +258,9 @@ contains
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: Return if word_count is <2
    subroutine remove_duplicates(words, found_word_count)
-      
-      use global_module, only:  idp 
-     implicit none
+
+      use global_module, only: idp
+      implicit none
       character(len=*), intent(inout) :: words(:)
       integer(idp), intent(inout) :: found_word_count
 

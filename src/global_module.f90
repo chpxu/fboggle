@@ -4,9 +4,9 @@
 ! global_module
 ! -----------------------------------------------------------------------------
 !!  NAME
-!!   global_module 
+!!   global_module
 !!  PURPOSE
-!!   All parameters and variables to be shared across procedures 
+!!   All parameters and variables to be shared across procedures
 !!  USES
 !!   intrinsic :: iso_fortran_env
 !!  AUTHOR
@@ -23,7 +23,7 @@ module global_module
    public :: idp, rdp, error_unit
    public :: MAX_WORD_LENGTH, MIN_WORD_LENGTH
    public :: dictionary, letter_grid, grid_size, word_count, tile_len
-   public :: found_words 
+   public :: found_words
    ! Define module exports
    integer, parameter :: idp = int64
    real, parameter :: rdp = real64
@@ -36,5 +36,4 @@ module global_module
 
    integer(idp) :: grid_size, tile_len, word_count
 end module global_module
-
 

@@ -4,7 +4,7 @@
 ! char_module
 ! -----------------------------------------------------------------------------
 !!  NAME
-!!   char_module 
+!!   char_module
 !!  PURPOSE
 !!   All procedures for character manipulation/processing
 !!  USES
@@ -16,12 +16,12 @@
 !!  MODIFICATION HISTORY
 !!   02/12/2026 chpxu: proper declaration of variables
 module char_module
-  use global_module, only: idp
-implicit none 
-private 
-public :: lower_bound, to_lower
+   use global_module, only: idp
+   implicit none
+   private
+   public :: lower_bound, to_lower
 contains
-  ! -------------------------------------------------------------------
+   ! -------------------------------------------------------------------
    ! function lower_bound
    ! -------------------------------------------------------------------
   !!  NAME
@@ -42,7 +42,7 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
-  !!   02/12/2026 chpxu: move to char_module 
+  !!   02/12/2026 chpxu: move to char_module
    pure integer(idp) function lower_bound(string, word_count, word_array)
       implicit none
       character(len=*), intent(in) :: string
@@ -65,7 +65,7 @@ contains
       lower_bound = low
    end function lower_bound
 
-    ! -------------------------------------------------------------------
+   ! -------------------------------------------------------------------
    ! function to_lower
    ! -------------------------------------------------------------------
   !!  NAME
@@ -83,12 +83,12 @@ contains
   !!  CREATION DATE
   !!   21/11/2026
   !!  MODIFICATION HISTORY
-  !!   02/12/2026 chpxu: move to char_module 
+  !!   02/12/2026 chpxu: move to char_module
    pure function to_lower(text) result(lowered)
       implicit none
-      
+
       character(len=*), intent(in) :: text
-      ! Local variables 
+      ! Local variables
       character(len=len(text)) :: lowered
       integer(idp) :: char_position
 
