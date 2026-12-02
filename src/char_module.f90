@@ -16,14 +16,14 @@
 !!  MODIFICATION HISTORY
 !!   02/12/2026 chpxu: proper declaration of variables
 module char_module
-   use global_module, only: idp
-   implicit none
-   private
-   public :: lower_bound, to_lower
+    use global_module, only: idp
+    implicit none
+    private
+    public :: lower_bound, to_lower
 contains
-   ! -------------------------------------------------------------------
-   ! function lower_bound
-   ! -------------------------------------------------------------------
+    ! -------------------------------------------------------------------
+    ! function lower_bound
+    ! -------------------------------------------------------------------
   !!  NAME
   !!    lower_bound
   !!  USAGE
@@ -43,31 +43,31 @@ contains
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
   !!   02/12/2026 chpxu: move to char_module
-   pure integer(idp) function lower_bound(string, word_count, word_array)
-      implicit none
-      character(len=*), intent(in) :: string
-      character(len=*), intent(in) :: word_array(:)
-      integer(idp), intent(in) :: word_count
-      ! Local variables
-      integer(idp) :: low, mid, high
+    pure integer(idp) function lower_bound(string, word_count, word_array)
+        implicit none
+        character(len=*), intent(in) :: string
+        character(len=*), intent(in) :: word_array(:)
+        integer(idp), intent(in) :: word_count
+        ! Local variables
+        integer(idp) :: low, mid, high
 
-      low = 1
-      high = word_count + 1
-      do while (low < high)
-         mid = (low + high)/2
-         if (word_array(mid) < string) then
-            low = mid + 1
-         else
-            high = mid
-         end if
+        low = 1
+        high = word_count + 1
+        do while (low < high)
+            mid = (low + high)/2
+            if (word_array(mid) < string) then
+                low = mid + 1
+            else
+                high = mid
+            end if
 
-      end do
-      lower_bound = low
-   end function lower_bound
+        end do
+        lower_bound = low
+    end function lower_bound
 
-   ! -------------------------------------------------------------------
-   ! function to_lower
-   ! -------------------------------------------------------------------
+    ! -------------------------------------------------------------------
+    ! function to_lower
+    ! -------------------------------------------------------------------
   !!  NAME
   !!   to_lower - lowercase a string
   !!  USAGE
@@ -84,22 +84,22 @@ contains
   !!   21/11/2026
   !!  MODIFICATION HISTORY
   !!   02/12/2026 chpxu: move to char_module
-   pure function to_lower(text) result(lowered)
-      implicit none
+    pure function to_lower(text) result(lowered)
+        implicit none
 
-      character(len=*), intent(in) :: text
-      ! Local variables
-      character(len=len(text)) :: lowered
-      integer(idp) :: char_position
+        character(len=*), intent(in) :: text
+        ! Local variables
+        character(len=len(text)) :: lowered
+        integer(idp) :: char_position
 
-      lowered = text
-      do char_position = 1, len(text)
-         if (lowered(char_position:char_position) >= 'A' .and. &
-             lowered(char_position:char_position) <= 'Z') then
-            lowered(char_position:char_position) = &
-               achar(iachar(lowered(char_position:char_position)) + 32)
-         end if
-      end do
-   end function to_lower
+        lowered = text
+        do char_position = 1, len(text)
+            if (lowered(char_position:char_position) >= 'A' .and. &
+                lowered(char_position:char_position) <= 'Z') then
+                lowered(char_position:char_position) = &
+                    achar(iachar(lowered(char_position:char_position)) + 32)
+            end if
+        end do
+    end function to_lower
 
 end module char_module
