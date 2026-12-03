@@ -7,6 +7,7 @@
     import-tree.url = "github:denful/import-tree/";
     git-hooks-nix.url = "github:cachix/git-hooks.nix/";
     treefmt-nix.url = "github:numtide/treefmt-nix";
+    fortran-raylib.url = "github:chpxu/fortran-raylib";
   };
   outputs =
     {
@@ -62,6 +63,7 @@
               packages = [
                 config.treefmt.build.wrapper
                 config.pre-commit.settings.package # gives you the `pre-commit` command
+                inputs.fortran-raylib.packages.${system}.default
               ]
               ++ config.pre-commit.settings.enabledPackages;
             };

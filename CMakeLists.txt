@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.27)
 
 project(fBoggle VERSION 0.1
-  DESCRIPTION "A Fortran2008 implementation of the word game Boggle - word searcher"
+  DESCRIPTION "A Fortran2018 implementation of the word game Boggle - word searcher"
         LANGUAGES Fortran)
 enable_language(Fortran)
 
-set(FVERSION "-std=f2008")
+set(FVERSION "-std=f2018")
 
 set(GENERIC_COMPILE_FLAGS -O3 ${FVERSION})
 get_filename_component (Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)

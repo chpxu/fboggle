@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inputs, ... }:
 let
   t = lib.types;
 in
@@ -82,8 +82,11 @@ in
               [
                 fortran-fpm
                 fortls
+                raylib
                 cmake
                 gnumake
+
+                inputs.fortran-raylib.packages.${system}.default
               ]
               ++ [
                 cfg.debugger
@@ -135,6 +138,28 @@ in
                   ./build/fboggle
                 '';
                 help = "Run fboggle inside build directory.";
+              }
+            ];
+            env = [
+              {
+                name = "LD_LIBRARY_PATH";
+                prefix = "$DEVSHELL_DIR/lib";
+              }
+              {
+                name = "LDFLAGS";
+                eval = "-L$DEVSHELL_DIR/lib";
+              }
+              {
+                name = "LIBRARY_PATH";
+                eval = "-L$DEVSHELL_DIR/lib";
+              }
+              {
+                name = "C_INCLUDE_PATH";
+                prefix = "$DEVSHELL_DIR/include";
+              }
+              {
+                name = "PKG_CONFIG_PATH";
+                prefix = "${pkgs.zlib.dev}/share/pkgconfig:$DEVSHELL_DIR/lib/pkgconfig";
               }
             ];
           };
