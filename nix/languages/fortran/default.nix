@@ -9,6 +9,7 @@ in
       pkgsOlder,
       config,
       helper,
+      system,
       ...
     }:
     let
@@ -97,6 +98,7 @@ in
                 cfg.fprettify.package
                 # (pkgs."python${config.languages.python.version}".withPackages (_: finalPythonPackages))
               ];
+
             commands = [
               {
                 name = "build";
@@ -140,28 +142,36 @@ in
                 help = "Run fboggle inside build directory.";
               }
             ];
-            env = [
-              {
-                name = "LD_LIBRARY_PATH";
-                prefix = "$DEVSHELL_DIR/lib";
-              }
-              {
-                name = "LDFLAGS";
-                eval = "-L$DEVSHELL_DIR/lib";
-              }
-              {
-                name = "LIBRARY_PATH";
-                eval = "-L$DEVSHELL_DIR/lib";
-              }
-              {
-                name = "C_INCLUDE_PATH";
-                prefix = "$DEVSHELL_DIR/include";
-              }
-              {
-                name = "PKG_CONFIG_PATH";
-                prefix = "${pkgs.zlib.dev}/share/pkgconfig:$DEVSHELL_DIR/lib/pkgconfig";
-              }
-            ];
+            env =
+              let
+                fraylib = inputs.fortran-raylib.packages.${system}.default;
+              in
+              [
+                {
+                  name = "LD_LIBRARY_PATH";
+                  prefix = "$DEVSHELL_DIR/lib:${fraylib}/lib";
+                }
+                {
+                  name = "LDFLAGS";
+                  eval = "-L$DEVSHELL_DIR/lib:${fraylib}/lib";
+                }
+                {
+                  name = "LIBRARY_PATH";
+                  eval = "-L$DEVSHELL_DIR/lib:${fraylib}/lib";
+                }
+                {
+                  name = "C_INCLUDE_PATH";
+                  prefix = "$DEVSHELL_DIR/include:${fraylib}/include/libfortran-raylib";
+                }
+                {
+                  name = "PKG_CONFIG_PATH";
+                  prefix = "${pkgs.zlib.dev}/share/pkgconfig:$DEVSHELL_DIR/lib/pkgconfig";
+                }
+                {
+                  name = "CMAKE_PREFIX_PATH";
+                  prefix = "${fraylib}:${pkgs.raylib}:$CMAKE_PREFIX_PATH";
+                }
+              ];
           };
       };
     };

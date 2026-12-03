@@ -19,8 +19,6 @@ endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
 
-# Source code
-add_subdirectory(src)
 
 # raylib
 find_package(raylib CONFIG QUIET)
@@ -62,16 +60,25 @@ set_target_properties(fortran-raylib::fortran-raylib PROPERTIES
   INTERFACE_LINK_LIBRARIES raylib) 
 
 
+add_subdirectory(src)
 find_package(OpenMP REQUIRED)
 target_link_libraries(fboggle PRIVATE 
-  fortran-raylib::fortran-raylib
   OpenMP::OpenMP_Fortran
 )
-install(TARGETS fboggle    DESTINATION "build")
-target_compile_options(fboggle PRIVATE 
-  "$<$<CONFIG:Debug>:${BOGGLE_DEBUG_FLAGS}>"
-  "$<$<CONFIG:Release>:${BOGGLE_RELEASE_FLAGS}>"
+
+target_link_libraries(bogglegame PRIVATE
+  fortran-raylib::fortran-raylib
+    OpenMP::OpenMP_Fortran
+
 )
+install(TARGETS fboggle DESTINATION "build")
+
+foreach(tgt fboggle bogglegame)
+  target_compile_options(${tgt} PRIVATE
+    "$<$<CONFIG:Debug>:${BOGGLE_DEBUG_FLAGS}>"
+    "$<$<CONFIG:Release>:${BOGGLE_RELEASE_FLAGS}>"
+  )
+endforeach()
 
 
 add_subdirectory(benchmarks)
