@@ -7,6 +7,7 @@ global_module.f90
 read_module.f90
 char_module.f90
 words_module.f90
+randgrid_module.f90
 )
 set_target_properties(boggle PROPERTIES
 Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/modules"

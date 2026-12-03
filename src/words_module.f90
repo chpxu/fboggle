@@ -15,12 +15,12 @@
 !!   02/12/2026
 !!  MODIFICATION HISTORY
 module words_module
-  use global_module, only: idp, MAX_WORD_LENGTH
-  implicit none
-  private 
-  public :: append_words_local, remove_duplicates, sort_found_words
+    use global_module, only: idp, MAX_WORD_LENGTH
+    implicit none
+    private
+    public :: append_words_local, remove_duplicates, sort_found_words
 contains
-  
+
     ! -------------------------------------------------------------------
     ! subroutine append_words_local
     ! -------------------------------------------------------------------
@@ -147,4 +147,4 @@ contains
         end do
         found_word_count = nunique
     end subroutine remove_duplicates
-  end module words_module
+end module words_module

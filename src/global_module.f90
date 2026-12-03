@@ -26,7 +26,7 @@ module global_module
     public :: found_words
     ! Define module exports
     integer, parameter :: idp = int64
-    real, parameter :: rdp = real64
+    integer, parameter :: rdp = real64
 
     integer(idp), parameter :: MAX_WORD_LENGTH = 32
     integer(idp), parameter :: MIN_WORD_LENGTH = 3

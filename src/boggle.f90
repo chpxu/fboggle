@@ -147,4 +147,4 @@ contains
         visited(row, column) = .false.
         current_word(depth:depth) = ""
     end subroutine word_search
-    end program Boggle
+end program Boggle

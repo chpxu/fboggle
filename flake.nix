@@ -88,7 +88,7 @@
                 nixf-diagnose.enable = true;
                 yamlfmt.enable = true;
                 json-sort-cli.enable = true;
-                fprettify.enable = true;
+                #fprettify.enable = true;
               };
 
               settings = {
@@ -121,13 +121,7 @@
                   nixf-diagnose = {
                     priority = 99;
                   };
-                  fprettify = {
-                    options = [
-                      "-S"
-                      "-r"
-                      "-i 4"
-                    ];
-                  };
+
                 };
               };
             };
