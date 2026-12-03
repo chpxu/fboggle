@@ -14,15 +14,59 @@ if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
   set (BOGGLE_DEBUG_FLAGS -g -O0 -Wall -Wextra -fcheck=all -fbacktrace -pedantic)
 elseif (Fortran_COMPILER_NAME MATCHES "ifort.*" OR Fortran_COMPILER_NAME MATCHES "ifx.*")
   set (BOGGLE_RELEASE_FLAGS ${GENERIC_COMPILE_FLAGS})
-  set (BOGGLE_RELEASE_FLAGS -g -O0 -backtrace -check all)
+  set (BOGGLE_DEBUG_FLAGS -g -O0 -backtrace -check all)
 endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
 
 # Source code
 add_subdirectory(src)
+
+# raylib
+find_package(raylib CONFIG QUIET)
+
+if(NOT TARGET raylib)
+  find_library(RAYLIB_LIBRARY NAMES raylib REQUIRED)
+  add_library(raylib UNKNOWN IMPORTED)
+  set_target_properties(raylib PROPERTIES IMPORTED_LOCATION "${RAYLIB_LIBRARY}")
+
+  if(WIN32)
+    set(_raylib_deps opengl32 gdi32 winmm)
+  elseif(APPLE)
+    set(_raylib_deps
+      "-framework OpenGL" "-framework Cocoa" "-framework IOKit"
+      "-framework CoreAudio" "-framework CoreVideo")
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+    set(_raylib_deps glfw GL pthread m)
+  elseif(UNIX)
+    option(RAYLIB_WAYLAND "Link Wayland instead of X11" OFF)
+    if(RAYLIB_WAYLAND)
+      set(_raylib_deps GL m pthread dl rt
+        wayland-client wayland-cursor wayland-egl xkbcommon)
+    else()
+      set(_raylib_deps GL m pthread dl rt X11)
+    endif()
+  endif()
+  set_target_properties(raylib PROPERTIES INTERFACE_LINK_LIBRARIES "${_raylib_deps}")
+endif()
+
+# fortran-raylib 
+find_library(FORTRAN_RAYLIB_LIBRARY NAMES fortran-raylib REQUIRED)
+find_path(FORTRAN_RAYLIB_MOD_DIR NAMES raylib.mod
+          PATH_SUFFIXES libfortran-raylib REQUIRED)
+
+add_library(fortran-raylib::fortran-raylib STATIC IMPORTED)
+set_target_properties(fortran-raylib::fortran-raylib PROPERTIES
+  IMPORTED_LOCATION "${FORTRAN_RAYLIB_LIBRARY}"
+  INTERFACE_INCLUDE_DIRECTORIES "${FORTRAN_RAYLIB_MOD_DIR}"
+  INTERFACE_LINK_LIBRARIES raylib) 
+
+
 find_package(OpenMP REQUIRED)
-target_link_libraries(fboggle PRIVATE OpenMP::OpenMP_Fortran)
+target_link_libraries(fboggle PRIVATE 
+  fortran-raylib::fortran-raylib
+  OpenMP::OpenMP_Fortran
+)
 install(TARGETS fboggle    DESTINATION "build")
 target_compile_options(fboggle PRIVATE 
   "$<$<CONFIG:Debug>:${BOGGLE_DEBUG_FLAGS}>"
