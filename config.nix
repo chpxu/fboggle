@@ -1,8 +1,8 @@
-{ pkgs, ... }: {
+_: {
   languages = {
-   fortran = {
-     enable = true;
-     fprettify.enable = true;
-   };
+    fortran = {
+      enable = true;
+      fprettify.enable = true;
+    };
   };
 }

@@ -69,7 +69,18 @@ rec {
     else
       pkgs."${packageName}${toString versionConfig}";
 
-  listSubdirectories = {dir, exclude ? []}: let entries = builtins.readDir dir; in builtins.filter (
-    name: entries.${name} == "directory" && builtins.substring 0 1 name != "_" && !(builtins.elem name exclude)
-  ) (builtins.attrNames entries);
+  listSubdirectories =
+    {
+      dir,
+      exclude ? [ ],
+    }:
+    let
+      entries = builtins.readDir dir;
+    in
+    builtins.filter (
+      name:
+      entries.${name} == "directory"
+      && builtins.substring 0 1 name != "_"
+      && !(builtins.elem name exclude)
+    ) (builtins.attrNames entries);
 }

@@ -2,7 +2,10 @@
 let
   t = lib.types;
   helpers = import ../helpers;
-  languages = helpers.listSubdirectories {dir = ./.; exclude = ["default"];};
+  languages = helpers.listSubdirectories {
+    dir = ./.;
+    exclude = [ "default" ];
+  };
 in
 {
   perSystem =
