@@ -20,5 +20,5 @@ target_link_libraries(fboggle PRIVATE boggle)
 add_executable(bogglegame bogglegame.f90)
 target_link_libraries(bogglegame PRIVATE
 boggle
-fortran - raylib::fortran - raylib   # provides raylib.mod and links raylib
+fortran-raylib::fortran-raylib   # provides raylib.mod and links raylib
 )
