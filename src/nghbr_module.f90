@@ -6,7 +6,7 @@
 !!  NAME
 !!   nghbr_module
 !!  PURPOSE
-!!    Holds variables and subroutines to do with tile indices and neighbours 
+!!    Holds variables and subroutines to do with tile indices and neighbours
 !!    This module is only used in bogglegame.f90
 !!  USES
 !!   intrinsic :: iso_c_binding
@@ -15,28 +15,20 @@
 !!  CREATION DATE
 !!   04/12/2026
 !!  MODIFICATION HISTORY
+!!    04/12/2026 chpxu: tile_type moved to tile_module.f90
 module nghbr_module
 
    use, intrinsic :: iso_c_binding, only: c_int, c_double
+   use tile_module, only: tile_type
    implicit none
    private
-   public :: max_tile_size
    public :: tile_type
    public :: neighbour_lists
-   integer(c_int), parameter :: max_tile_size = 1
 
    ! Keeps track of selected tiles and the order
    !integer(c_int), allocatable :: selected(:)
    ! Each tile keeps track of its own state, since
    ! pointers to rectangles doesn't really exist
-   type :: tile_type
-      character(len=max_tile_size) :: letters
-      integer(c_int) :: x = 0, y = 0
-      integer(c_int) :: height = 0, width = 0
-      logical :: hovered = .false.
-      logical :: selected = .false.
-      integer(c_int) :: order = 0
-   end type tile_type
 contains
    subroutine neighbour_lists(tiles, rows, columns, nghbr_map)
       implicit none
@@ -70,5 +62,4 @@ contains
 
    end subroutine neighbour_lists
 end module nghbr_module
-
 
