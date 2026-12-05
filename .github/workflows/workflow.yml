@@ -3,17 +3,7 @@ name: Format
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '**.f90'
-      - '**.F90'
-      - '.fprettify.rc'
-      - '.github/workflows/format.yml'
   pull_request:
-    paths:
-      - '**.f90'
-      - '**.F90'
-      - '.fprettify.rc'
-      - '.github/workflows/format.yml'
 
 jobs:
   formatandcheck:
@@ -24,9 +14,6 @@ jobs:
       - uses: cachix/cachix-action@v16
         with:
           name: pre-commit-hooks
-      - name: Format flake
-        working-directory: ./
-        run: nix fmt
       - name: Check flake
         working-directory: ./
-        run: nix flake check -L --show-trace --no-write-lock-file
+        run: nix flake check -L --show-trace --no-write-lock-file --all-systems

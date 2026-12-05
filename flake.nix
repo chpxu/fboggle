@@ -1,7 +1,7 @@
 {
-  description = "Opinionated Flake for Fortran/Python/C/C++/JS Development";
+  description = "Nix flake for fortran-boggle";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts/";
     devshell.url = "github:numtide/devshell/";
     import-tree.url = "github:denful/import-tree/";
@@ -36,7 +36,10 @@
         inherit imports;
         systems = [
           "x86_64-linux"
-          "aarch64"
+          # x86-darwin last supported in 26.05, change flake nixpkgs input if you want to build for this
+          #"x86_64-darwin"
+          "aarch64-linux"
+          "aarch64-darwin"
         ];
         perSystem =
           {
