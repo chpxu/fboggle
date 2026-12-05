@@ -1,0 +1,2 @@
+[dependencies]
+fortran-raylib = { git = "https://github.com/interkosmos/fortran-raylib" }
