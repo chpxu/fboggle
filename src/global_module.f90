@@ -17,26 +17,26 @@
 !!   02/12/2026 chpxu: proper declaration of variables
 !!   04/12/2026 chpxu: temp declaration of max_tile_size
 module global_module
-   use, intrinsic :: iso_fortran_env, only: error_unit, real64, int64
-   use, intrinsic :: iso_c_binding, only: c_int
-   implicit none
-   ! module exports
-   private
-   public :: idp, rdp, error_unit
-   public :: MAX_WORD_LENGTH, MIN_WORD_LENGTH
-   public :: dictionary, letter_grid, grid_size, word_count, tile_len
-   public :: found_words, max_tile_size
-   ! Define module exports
-   integer, parameter :: idp = int64
-   integer, parameter :: rdp = real64
+    use, intrinsic :: iso_fortran_env, only: error_unit, real64, int64
+    use, intrinsic :: iso_c_binding, only: c_int
+    implicit none
+    ! module exports
+    private
+    public :: idp, rdp, error_unit
+    public :: MAX_WORD_LENGTH, MIN_WORD_LENGTH
+    public :: dictionary, letter_grid, grid_size, word_count, tile_len
+    public :: found_words, max_tile_size
+    ! Define module exports
+    integer, parameter :: idp = int64
+    integer, parameter :: rdp = real64
 
-   integer(idp), parameter :: MAX_WORD_LENGTH = 32
-   integer(idp), parameter :: MIN_WORD_LENGTH = 3
-   character(len=MAX_WORD_LENGTH), allocatable :: dictionary(:)
-   character(len=MAX_WORD_LENGTH), allocatable :: found_words(:)
-   character(len=:), allocatable :: letter_grid(:, :)
+    integer(idp), parameter :: MAX_WORD_LENGTH = 32
+    integer(idp), parameter :: MIN_WORD_LENGTH = 3
+    character(len=MAX_WORD_LENGTH), allocatable :: dictionary(:)
+    character(len=MAX_WORD_LENGTH), allocatable :: found_words(:)
+    character(len=:), allocatable :: letter_grid(:, :)
 
-   integer(c_int), parameter :: max_tile_size = 1
-   integer(idp) :: grid_size, tile_len, word_count
+    integer(c_int), parameter :: max_tile_size = 1
+    integer(idp) :: grid_size, tile_len, word_count
 end module global_module
 

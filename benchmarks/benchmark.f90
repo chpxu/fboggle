@@ -39,7 +39,7 @@ program BoggleBenchmark
     use benchmark_params
     implicit none
 
-    character(len=256)  :: filename
+    character(len=256) :: filename
     character(len=:), allocatable :: row_letters(:)
     integer, allocatable :: seeds(:)
     integer :: seed_length

@@ -90,7 +90,8 @@
                 nixf-diagnose.enable = true;
                 yamlfmt.enable = true;
                 json-sort-cli.enable = true;
-                #fprettify.enable = true;
+                cmake-format.enable = true;
+                fprettify.enable = true;
               };
 
               settings = {
@@ -123,23 +124,31 @@
                   nixf-diagnose = {
                     priority = 99;
                   };
-
+                  cmake-format = {
+                    options = [
+                      "--tab-size"
+                      "4"
+                    ];
+                  };
+                  fprettify = {
+                    command = pkgs.writeShellApplication {
+                      name = "fprettify";
+                      text = ''
+                        exec ${pkgs.fprettify}/bin/fprettify "$@" < /dev/null
+                      '';
+                    };
+                    options = [
+                      "--strict-indent"
+                      "--enable-decl"
+                      "-i"
+                      "4"
+                      "-l"
+                      "120"
+                    ];
+                  };
                 };
               };
             };
           };
-        flake = {
-          templates = {
-            default = {
-              description = ''
-                Opinionated flake for sane and configurable developer environments
-              '';
-              path = ./.;
-              welcomeText = ''
-                Welcome to devflake. Edit config.nix to get started. See the README.md for more information.
-              '';
-            };
-          };
-        };
       };
 }

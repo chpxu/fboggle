@@ -15,15 +15,15 @@
 !!   02/12/2026
 !!  MODIFICATION HISTORY
 module words_module
-   use global_module, only: idp, MAX_WORD_LENGTH
-   implicit none
-   private
-   public :: append_words_local, remove_duplicates, sort_found_words
+    use global_module, only: idp, MAX_WORD_LENGTH
+    implicit none
+    private
+    public :: append_words_local, remove_duplicates, sort_found_words
 contains
 
-   ! -------------------------------------------------------------------
-   ! subroutine append_words_local
-   ! -------------------------------------------------------------------
+    ! -------------------------------------------------------------------
+    ! subroutine append_words_local
+    ! -------------------------------------------------------------------
   !!  NAME
   !!    append_words_local
   !!  USAGE
@@ -47,26 +47,26 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
-   subroutine append_words_local(words, local_word_count, candidate)
-      implicit none
-      character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
-      integer(idp), intent(inout) :: local_word_count
-      character(len=*), intent(in) :: candidate
+    subroutine append_words_local(words, local_word_count, candidate)
+        implicit none
+        character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+        integer(idp), intent(inout) :: local_word_count
+        character(len=*), intent(in) :: candidate
 
-      ! Local variables
-      character(len=MAX_WORD_LENGTH), allocatable :: resized_word_list(:)
-      if (local_word_count == size(words)) then
-         allocate (resized_word_list(2*size(words)))
-         resized_word_list(1:local_word_count) = words
-         call move_alloc(resized_word_list, words)
-      end if
-      local_word_count = local_word_count + 1
-      words(local_word_count) = candidate
-   end subroutine append_words_local
+        ! Local variables
+        character(len=MAX_WORD_LENGTH), allocatable :: resized_word_list(:)
+        if (local_word_count == size(words)) then
+            allocate (resized_word_list(2*size(words)))
+            resized_word_list(1:local_word_count) = words
+            call move_alloc(resized_word_list, words)
+        end if
+        local_word_count = local_word_count + 1
+        words(local_word_count) = candidate
+    end subroutine append_words_local
 
-   ! -------------------------------------------------------------------
-   ! subroutine sort_found_words
-   ! -------------------------------------------------------------------
+    ! -------------------------------------------------------------------
+    ! subroutine sort_found_words
+    ! -------------------------------------------------------------------
   !!  NAME
   !!   sort_found_words
   !!  USAGE
@@ -85,33 +85,33 @@ contains
   !!  CREATION DATE
   !!   22/11/2026
   !!  MODIFICATION HISTORY
-   subroutine sort_found_words(words, found_word_count)
-      implicit none
-      character(len=*), intent(inout) :: words(:)
-      integer(idp), intent(in) :: found_word_count
+    subroutine sort_found_words(words, found_word_count)
+        implicit none
+        character(len=*), intent(inout) :: words(:)
+        integer(idp), intent(in) :: found_word_count
 
-      ! Local variables
-      character(len=MAX_WORD_LENGTH) :: temp_word
-      integer(idp) :: gap, inner_position, outer_position
+        ! Local variables
+        character(len=MAX_WORD_LENGTH) :: temp_word
+        integer(idp) :: gap, inner_position, outer_position
 
-      gap = found_word_count/2
-      do while (gap > 0)
-         do outer_position = gap + 1, found_word_count
-            temp_word = words(outer_position)
-            inner_position = outer_position
-            do while (inner_position > gap)
-               if (words(inner_position - gap) <= temp_word) exit
-               words(inner_position) = words(inner_position - gap)
-               inner_position = inner_position - gap
+        gap = found_word_count/2
+        do while (gap > 0)
+            do outer_position = gap + 1, found_word_count
+                temp_word = words(outer_position)
+                inner_position = outer_position
+                do while (inner_position > gap)
+                    if (words(inner_position - gap) <= temp_word) exit
+                    words(inner_position) = words(inner_position - gap)
+                    inner_position = inner_position - gap
+                end do
+                words(inner_position) = temp_word
             end do
-            words(inner_position) = temp_word
-         end do
-         gap = gap/2
-      end do
-   end subroutine sort_found_words
-   ! -------------------------------------------------------------------
-   ! subroutine remove_duplicates
-   ! -------------------------------------------------------------------
+            gap = gap/2
+        end do
+    end subroutine sort_found_words
+    ! -------------------------------------------------------------------
+    ! subroutine remove_duplicates
+    ! -------------------------------------------------------------------
   !!  NAME
   !!   remove_duplicates
   !!  USAGE
@@ -129,22 +129,22 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: Return if word_count is <2
-   subroutine remove_duplicates(words, found_word_count)
+    subroutine remove_duplicates(words, found_word_count)
 
-      implicit none
-      character(len=*), intent(inout) :: words(:)
-      integer(idp), intent(inout) :: found_word_count
+        implicit none
+        character(len=*), intent(inout) :: words(:)
+        integer(idp), intent(inout) :: found_word_count
 
-      ! Local variables
-      integer(idp) :: position, nunique
-      if (found_word_count < 2) return
-      nunique = 1
-      do position = 1, found_word_count
-         if (words(position) /= words(nunique)) then
-            nunique = nunique + 1
-            words(nunique) = words(position)
-         end if
-      end do
-      found_word_count = nunique
-   end subroutine remove_duplicates
+        ! Local variables
+        integer(idp) :: position, nunique
+        if (found_word_count < 2) return
+        nunique = 1
+        do position = 1, found_word_count
+            if (words(position) /= words(nunique)) then
+                nunique = nunique + 1
+                words(nunique) = words(position)
+            end if
+        end do
+        found_word_count = nunique
+    end subroutine remove_duplicates
 end module words_module

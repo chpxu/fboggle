@@ -16,17 +16,17 @@ on:
       - '.github/workflows/format.yml'
 
 jobs:
-  fprettify:
+  formatandcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
         with:
-          python-version: '3.14'
-
-      - name: Install fprettify
-        run: pip install fprettify
-
-      - name: Run fprettify
-        run: git ls-files -z '*.f90' '*.F90' | xargs -0 --no-run-if-empty fprettify -i 4
+          name: pre-commit-hooks
+      - name: Format flake
+        working-directory: ./
+        run: nix fmt
+      - name: Check flake
+        working-directory: ./
+        run: nix flake check -L --show-trace --no-write-lock-file
