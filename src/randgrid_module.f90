@@ -54,7 +54,7 @@ contains
       ! Each tile should be automagically generated
       allocate (row_letters(product(sizes)))
       call generate_tiles(max_tile_size, row_letters)
-      grid_size = sizes(idx)
+      !grid_size = sizes(idx)
       select rank (tile_array)
       rank (1)
          allocate (tile_array(sizes(1)))

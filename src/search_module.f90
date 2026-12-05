@@ -16,11 +16,11 @@
 !!   04/12/2026
 !!  MODIFICATION HISTORY
 module search_module
-use global_module
-use char_module, only: lower_bound
-implicit none 
-private 
-public :: word_search, confirm_found 
+   use global_module
+   use char_module, only: lower_bound
+   implicit none
+   private
+   public :: word_search, confirm_found
 contains
 ! -------------------------------------------------------------------
    ! subroutine word_search
@@ -102,12 +102,12 @@ contains
       visited(row, column) = .false.
       current_word(depth:depth) = ""
    end subroutine word_search
-  function confirm_found(word) result(found)
-    implicit none 
-     character(len=*), intent(in) :: word 
-     logical :: found
-     found = .false.
-     if (any(trim(adjustl(word)) .eq. dictionary)) &
-      found = .true.
-  end function confirm_found
-  end module search_module
+   function confirm_found(word) result(found)
+      implicit none
+      character(len=*), intent(in) :: word
+      logical :: found
+      found = .false.
+      if (any(trim(adjustl(word)) .eq. dictionary)) &
+         found = .true.
+   end function confirm_found
+end module search_module

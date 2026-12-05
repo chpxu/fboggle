@@ -93,28 +93,28 @@ contains
                      .and. tile%y <= mouse_y .and. mouse_y < tile%y + tile%height
       tile%selected = tile%hovered .and. is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
    end subroutine cursor_over_tile
-subroutine form_word_from_tiles(tile_indices, word)
-    use, intrinsic :: iso_c_binding, only: c_int
-    use char_module, only: to_lower
-    implicit none
+   subroutine form_word_from_tiles(tile_indices, word)
+      use, intrinsic :: iso_c_binding, only: c_int
+      use char_module, only: to_lower
+      implicit none
       integer(c_int), intent(in) :: tile_indices(:)
-      character(len=MAX_WORD_LENGTH), intent(out) :: word 
-      integer :: i,n, piece_len
+      character(len=MAX_WORD_LENGTH), intent(out) :: word
+      integer :: i, n, piece_len
       character(len=max_tile_size) :: piece
       character(len=10) :: tmp_word
       tmp_word = ""
       piece = ""
       n = 0
       do i = 1, size(tile_indices)
-      if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
-      piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
-      piece_len = len(piece)
-      print *, piece_len
-      !write(tmp_word, "(A)") piece 
-      tmp_word(n+1:n+piece_len) = piece
-      n = n + piece_len
+         if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
+         piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
+         piece_len = len(piece)
+         print *, piece_len
+         !write(tmp_word, "(A)") piece
+         tmp_word(n + 1:n + piece_len) = piece
+         n = n + piece_len
       end do
-        word = to_lower(trim(adjustl(tmp_word)))
-    end subroutine form_word_from_tiles
+      word = to_lower(trim(adjustl(tmp_word)))
+   end subroutine form_word_from_tiles
 
 end module tile_module
