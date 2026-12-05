@@ -4,28 +4,69 @@ project(
     fBoggle
     VERSION 0.1
     DESCRIPTION
-        "A Fortran2018 implementation of the word game Boggle - word searcher"
+        "A Fortran2018 implementation of the word game Boggle - word searcher and raylib game"
     LANGUAGES Fortran)
 enable_language(Fortran)
-
-set(FVERSION "-std=f2018")
-
-set(GENERIC_COMPILE_FLAGS -O3 ${FVERSION})
-get_filename_component(Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)
-if(Fortran_COMPILER_NAME MATCHES "gfortran.*")
-    set(BOGGLE_RELEASE_FLAGS ${GENERIC_COMPILE_FLAGS} -Wall -Wextra)
+# Compiler checks due to raylib
+if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+    if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 15)
+        message(
+            FATAL_ERROR
+                "gfortran >= 15 required (found ${CMAKE_Fortran_COMPILER_VERSION})"
+        )
+    endif()
+    set(FVERSION -std=f2018)
+    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION} -Wall -Wextra)
     set(BOGGLE_DEBUG_FLAGS
+        ${FVERSION}
         -g
         -O0
         -Wall
         -Wextra
+        -pedantic
         -fcheck=all
-        -fbacktrace
-        -pedantic)
-elseif(Fortran_COMPILER_NAME MATCHES "ifort.*" OR Fortran_COMPILER_NAME MATCHES
-                                                  "ifx.*")
-    set(BOGGLE_RELEASE_FLAGS ${GENERIC_COMPILE_FLAGS})
-    set(BOGGLE_DEBUG_FLAGS -g -O0 -backtrace -check all)
+        -fbacktrace)
+
+elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "LLVMFlang")
+    if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 21)
+        message(
+            FATAL_ERROR
+                "LLVM Flang >= 21 required (found ${CMAKE_Fortran_COMPILER_VERSION})"
+        )
+    endif()
+    set(FVERSION -std=f2018)
+    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION})
+    set(BOGGLE_DEBUG_FLAGS ${FVERSION} -g -O0 -fbacktrace)
+
+elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM") # ifx
+    if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 2022.0)
+        message(
+            FATAL_ERROR
+                "ifx >= 2022.0 required (found ${CMAKE_Fortran_COMPILER_VERSION})"
+        )
+    endif()
+    set(FVERSION -stand f18)
+    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION})
+    set(BOGGLE_DEBUG_FLAGS ${FVERSION} -g -O0 -traceback -check all)
+
+elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "Intel") # ifort (classic)
+    if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 19.0)
+        message(
+            FATAL_ERROR
+                "ifort >= 19.0 required (found ${CMAKE_Fortran_COMPILER_VERSION})"
+        )
+    endif()
+    set(FVERSION -stand f18)
+    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION})
+    set(BOGGLE_DEBUG_FLAGS ${FVERSION} -g -O0 -traceback -check all)
+
+else()
+    message(
+        WARNING
+            "Unsupported Fortran compiler: ${CMAKE_Fortran_COMPILER_ID}; using no extra flags"
+    )
+    set(BOGGLE_RELEASE_FLAGS "")
+    set(BOGGLE_DEBUG_FLAGS "")
 endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
