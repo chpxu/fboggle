@@ -3,6 +3,7 @@ program Boggle
    use read_module
    use char_module
    use words_module
+   use search_module, only: word_search
    implicit none
    character(len=256) :: dictionary_file, params_file, output_file
    character(len=MAX_WORD_LENGTH) :: tword
@@ -102,49 +103,49 @@ contains
   !!   21/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
-   recursive subroutine word_search(row, column, depth, &
-                                    current_word, visited, local_words, local_count)
+   !recursive subroutine word_search(row, column, depth, &
+   !                                 current_word, visited, local_words, local_count)
 
-      use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, idp
-      implicit none
-      integer(idp), intent(in) :: row, column, depth
-      character(len=MAX_WORD_LENGTH), intent(inout) :: current_word
-      character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: local_words(:)
-      logical, intent(inout) :: visited(:, :)
-      integer(idp), intent(inout) :: local_count
+   !   use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, idp
+   !   implicit none
+   !   integer(idp), intent(in) :: row, column, depth
+   !   character(len=MAX_WORD_LENGTH), intent(inout) :: current_word
+   !   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: local_words(:)
+   !   logical, intent(inout) :: visited(:, :)
+   !   integer(idp), intent(inout) :: local_count
 
-      ! Local variables
-      integer(idp) :: row_offset, column_offset, next_row, next_column, first_match
-      character(len=MAX_WORD_LENGTH) :: prefix
+   !   ! Local variables
+   !   integer(idp) :: row_offset, column_offset, next_row, next_column, first_match
+   !   character(len=MAX_WORD_LENGTH) :: prefix
 
-      current_word(depth:depth) = letter_grid(row, column)
-      prefix = current_word(1:depth)
-      first_match = lower_bound(prefix, word_count, dictionary)
-      !print *, first_match, depth, prefix
-      if (first_match > word_count) return
-      if (dictionary(first_match) (1:depth) /= prefix(1:depth)) return
+   !   current_word(depth:depth) = letter_grid(row, column)
+   !   prefix = current_word(1:depth)
+   !   first_match = lower_bound(prefix, word_count, dictionary)
+   !   !print *, first_match, depth, prefix
+   !   if (first_match > word_count) return
+   !   if (dictionary(first_match) (1:depth) /= prefix(1:depth)) return
 
-      visited(row, column) = .true.
-      if (depth >= MIN_WORD_LENGTH .and. dictionary(first_match) == prefix) then
-         call append_words_local(local_words, local_count, prefix)
-      end if ! word found then append
+   !   visited(row, column) = .true.
+   !   if (depth >= MIN_WORD_LENGTH .and. dictionary(first_match) == prefix) then
+   !      call append_words_local(local_words, local_count, prefix)
+   !   end if ! word found then append
 
-      if (depth < MAX_WORD_LENGTH) then
-         do row_offset = -1, 1
-            do column_offset = -1, 1
-               if (row_offset == 0 .and. column_offset == 0) cycle
-               next_row = row + row_offset
-               next_column = column + column_offset
-               ! If out-of-bounds or visited then skip
-               if (next_row < 1 .or. next_row > grid_size) cycle
-               if (next_column < 1 .or. next_column > grid_size) cycle
-               if (visited(next_row, next_column)) cycle
-               call word_search(next_row, next_column, depth + 1, current_word, &
-                                visited, local_words, local_count)
-            end do ! column_offset
-         end do ! row_offset
-      end if ! depth <MAX_WORD_LENGTH
-      visited(row, column) = .false.
-      current_word(depth:depth) = ""
-   end subroutine word_search
+   !   if (depth < MAX_WORD_LENGTH) then
+   !      do row_offset = -1, 1
+   !         do column_offset = -1, 1
+   !            if (row_offset == 0 .and. column_offset == 0) cycle
+   !            next_row = row + row_offset
+   !            next_column = column + column_offset
+   !            ! If out-of-bounds or visited then skip
+   !            if (next_row < 1 .or. next_row > grid_size) cycle
+   !            if (next_column < 1 .or. next_column > grid_size) cycle
+   !            if (visited(next_row, next_column)) cycle
+   !            call word_search(next_row, next_column, depth + 1, current_word, &
+   !                             visited, local_words, local_count)
+   !         end do ! column_offset
+   !      end do ! row_offset
+   !   end if ! depth <MAX_WORD_LENGTH
+   !   visited(row, column) = .false.
+   !   current_word(depth:depth) = ""
+   !end subroutine word_search
 end program Boggle

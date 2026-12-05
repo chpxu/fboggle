@@ -49,18 +49,19 @@ contains
 
       implicit none
 
-      character(len=256), intent(in) :: filename
+      character(len=*), intent(in) :: filename
       integer(idp), intent(inout) :: dict_unit
       integer(idp), intent(inout) :: dict_stat
 
       ! Local variables
-      character(len=256) :: raw_word, trimmed
+      character(len=256) :: raw_word, trimmed, dict_msg
       integer(idp) :: word_length, line_count
       logical :: alpha
 
-      open (newunit=dict_unit, file=filename, status="old", action="read", iostat=dict_stat)
+      open (newunit=dict_unit, file=trim(adjustl(filename)), status="old", action="read", iostat=dict_stat, iomsg=dict_msg)
       if (dict_stat /= 0) then
          print '(/2x, A)', 'Cannot open dictionary file: '
+         print '(A)', trim(dict_msg)
          call abort
       end if
       ! Read file twice: once to set word_count and second to store words
@@ -83,14 +84,15 @@ contains
          word_length = len_trim(trimmed)
          ! In Boggle, normally 3 letter words is the minimum
          if (word_length > MAX_WORD_LENGTH .or. word_length < MIN_WORD_LENGTH) cycle
-         word_count = word_count + 1
          alpha = verify(trimmed(1:word_length), &
                         'abcdefghijklmnopqrstuvwxyz') == 0
          ! If this word for some reason has non-letters, skip,
+         word_count = word_count + 1
          !  and what dicitionary did you get this from??
          if (.not. alpha) cycle
          dictionary(word_count) = trimmed(1:word_length)
       end do
+
       close (dict_unit)
    end subroutine load_dictionary
 

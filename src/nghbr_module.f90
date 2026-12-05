@@ -22,13 +22,10 @@ module nghbr_module
    use tile_module, only: tile_type
    implicit none
    private
-   public :: tile_type
-   public :: neighbour_lists
+   public :: neighbour_lists, selected
 
    ! Keeps track of selected tiles and the order
-   !integer(c_int), allocatable :: selected(:)
-   ! Each tile keeps track of its own state, since
-   ! pointers to rectangles doesn't really exist
+   integer(c_int), allocatable :: selected(:)
 contains
    subroutine neighbour_lists(tiles, rows, columns, nghbr_map)
       implicit none

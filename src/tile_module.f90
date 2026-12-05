@@ -7,6 +7,7 @@
 !!   tile_module
 !!  PURPOSE
 !!    Holds variables and subroutines to do with tile drawing, creation and data
+!!      processing
 !!    This module is only used in bogglegame.f90
 !!  USES
 !!   intrinsic :: iso_c_binding
@@ -21,13 +22,13 @@ module tile_module
    use, intrinsic :: iso_c_binding, only: c_int
    use raylib
    use raylib_util
-   use global_module, only: max_tile_size
+   use global_module, only: max_tile_size, MAX_WORD_LENGTH
    implicit none
 
    private :: draw_tile_text
    public :: tile_type
    public :: draw_tile, cursor_over_tile
-
+   public :: all_tiles
    type :: tile_type
       character(len=max_tile_size) :: letters
       integer(c_int) :: x = 0, y = 0
@@ -37,6 +38,7 @@ module tile_module
       integer(c_int) :: order = 0
    end type tile_type
 
+   type(tile_type), allocatable :: all_tiles(:)
 contains
    subroutine draw_tile_text(text, pos_x, pos_y, width, height, colour)
       implicit none
@@ -91,5 +93,28 @@ contains
                      .and. tile%y <= mouse_y .and. mouse_y < tile%y + tile%height
       tile%selected = tile%hovered .and. is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
    end subroutine cursor_over_tile
+subroutine form_word_from_tiles(tile_indices, word)
+    use, intrinsic :: iso_c_binding, only: c_int
+    use char_module, only: to_lower
+    implicit none
+      integer(c_int), intent(in) :: tile_indices(:)
+      character(len=MAX_WORD_LENGTH), intent(out) :: word 
+      integer :: i,n, piece_len
+      character(len=max_tile_size) :: piece
+      character(len=10) :: tmp_word
+      tmp_word = ""
+      piece = ""
+      n = 0
+      do i = 1, size(tile_indices)
+      if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
+      piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
+      piece_len = len(piece)
+      print *, piece_len
+      !write(tmp_word, "(A)") piece 
+      tmp_word(n+1:n+piece_len) = piece
+      n = n + piece_len
+      end do
+        word = to_lower(trim(adjustl(tmp_word)))
+    end subroutine form_word_from_tiles
 
 end module tile_module

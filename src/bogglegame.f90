@@ -8,24 +8,40 @@ program BoggleGame
    use randgrid_module, only: generate_letter_grid
    use nghbr_module
    use tile_module
+   use read_module, only: load_dictionary
+   use search_module, only: confirm_found 
    implicit none(type, external)
-
+   type :: message_type
+      character(len=128) :: message
+      real(c_double) :: expiry
+      type(color_type) :: colour
+     end type
+    type(message_type) :: too_short_message, not_word_message, found_word_message, &
+        duplicate_word_message
    ! Game settings
    integer(c_int), parameter :: dimen = 2
    integer(c_int), parameter :: sizes(2) = [4, 4]
    character(len=max_tile_size), allocatable :: tile_array(:, :)
+   integer(idp) :: dict_unit, dict_stat
    ! Raylib settings
    integer, parameter :: SCREEN_WIDTH = 800
    integer, parameter :: SCREEN_HEIGHT = 450
    real(c_double), parameter :: MARGIN_FRAC = 0.05
    real(c_double), parameter :: GAP_FRAC = 0.015
+   real(c_double), parameter :: MESSAGE_DURATION = 1
    integer(c_int)   :: win_w, win_h, i, j, k, n_selected
    integer(c_int)   :: margin_x, margin_y, gap_x, gap_y
-   integer(c_int)   :: x, y, tile_w, tile_h, last_tile
+   integer(c_int)   :: x, y, tile_w, tile_h, last_tile, found_word_counter
    real             :: grid_w, grid_h
-   type(tile_type), allocatable :: all_tiles(:)
    logical :: nghbr_map(product(sizes), product(sizes))
-   ! Cannot select more tiles than there are available
+   character(len=MAX_WORD_LENGTH) :: user_word
+   character(len=MAX_WORD_LENGTH), allocatable :: found_words_game(:)
+   ! Begin program 
+    
+   ! Load dictionary 
+   ! TODO: let user supply this
+   call load_dictionary(trim("dictionary/sowpods.txt"), dict_unit, dict_stat)
+   ! dictionary array from global_module is now occupied
    n_selected = 0
    call set_config_flags(FLAG_MSAA_4X_HINT)
    call set_config_flags(FLAG_WINDOW_RESIZABLE)
@@ -34,6 +50,10 @@ program BoggleGame
 
    allocate (tile_array(sizes(1), sizes(2)))
    allocate (all_tiles(product(sizes)))
+   allocate (selected(product(sizes)))
+   allocate (found_words_game(size(dictionary)))
+   selected = 0
+   found_word_counter = 0
    call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
    do i = 1, sizes(1)
       do j = 1, sizes(2)
@@ -78,6 +98,11 @@ program BoggleGame
       do k = 1, product(sizes)
          call draw_tile(all_tiles(k), LIGHTGRAY, BLACK)
       end do
+
+      call draw_message(too_short_message)
+      call draw_message(not_word_message)
+      call draw_message(found_word_message)
+      call draw_message(duplicate_word_message)
       call end_drawing()
 
       do k = 1, product(sizes)
@@ -87,36 +112,80 @@ program BoggleGame
             n_selected = 1
             all_tiles(k)%order = n_selected
             last_tile = k
+            selected(1) = k 
             ! Case 2: A previously selected cell, and if the next cell is nghbr
          else if (all_tiles(k)%order == 0 .and. nghbr_map(last_tile, k)) then
             n_selected = n_selected + 1
             all_tiles(k)%order = n_selected
             last_tile = k
+            ! Store new tile in order
+            selected(n_selected) = k
             !print *, k, nghbr_map(n_selected, k)
             ! Last cell undone
          else if (all_tiles(k)%order == last_tile) then
+           selected(n_selected:) = 0
             n_selected = n_selected - 1
             all_tiles(k)%order = 0
             if (n_selected > 0) then
                last_tile = findloc(all_tiles%order, n_selected, dim=1)
             else
                last_tile = 0
+
             end if
             ! Default: reset all to unselected
          else
+           selected = 0
             all_tiles%order = 0
             n_selected = 0
             last_tile = 0
          end if
       end do
-      if (is_key_down(KEY_ENTER) .and. n_selected > 0) then
+
+ 
+if (is_key_pressed(KEY_ENTER) .and. n_selected < MIN_WORD_LENGTH) then 
+       call create_message(too_short_message, "Words must be at least 3 letters long", MESSAGE_DURATION, RED)
+
+       end if 
+      if (is_key_down(KEY_ENTER) .and. n_selected >= MIN_WORD_LENGTH) then
          !TODO: Handle submission lateer
          all_tiles%order = 0
          n_selected = 0
-      end if
-
+         print *, selected
+         call form_word_from_tiles(selected, user_word)
+         if (confirm_found(user_word) .and. .not. all(user_word == found_words)) then
+           found_word_counter = found_word_counter + 1
+            call create_message(found_word_message, "Nice! You found a word!", MESSAGE_DURATION, GREEN)
+            found_words(found_word_counter) = user_word
+          else if (confirm_found(user_word) .and. all(user_word /= found_words))  then 
+        call create_message(duplicate_word_message, "You already found this word!", MESSAGE_DURATION, RED)
+          else 
+        call create_message(not_word_message, "This is not a word!", MESSAGE_DURATION, RED)
+          end if
+         print *, user_word
+         selected = 0
+            end if
+     
    end do
 
    call close_window()
 
+   contains
+     subroutine create_message(message, text, duration, colour)
+        character(len=*), intent(in) :: text
+        real(c_double), intent(in) :: duration
+       type(message_type), intent(inout) :: message
+
+       type(color_type), intent(in) :: colour
+       message%message = text 
+       message%expiry = get_time() + duration
+       message%colour = colour
+      end subroutine create_message
+     subroutine draw_message(message)
+       implicit none
+       type(message_type), intent(in) :: message 
+
+if (get_time() < message%expiry) then
+    call draw_text(f_c_str(trim(message%message)), 20, 20, 30, message%colour)
+end if
+             end subroutine draw_message
 end program BoggleGame
