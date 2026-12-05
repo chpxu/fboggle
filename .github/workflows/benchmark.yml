@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 360
     env:
       DICTIONARY_DIR: dictionary  
-      THREAD_COUNTS: "1 2 4"      
+      THREAD_COUNTS: "1 2"      
       RUN_TIMEOUT: 6000
     steps:
       - uses: actions/checkout@v4
