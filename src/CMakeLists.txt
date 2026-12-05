@@ -18,4 +18,4 @@ target_link_libraries(
     PRIVATE boggle fortran-raylib::fortran-raylib # provides raylib.mod and
                                                   # links raylib
 )
-target_sources(bogglegame PRIVATE nghbr_module.f90 tile_module.f90)
+target_sources(bogglegame PRIVATE screen_module.f90 ui_module.f90 message_module.f90 nghbr_module.f90 tile_module.f90)

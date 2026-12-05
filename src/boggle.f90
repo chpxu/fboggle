@@ -30,7 +30,10 @@ program Boggle
     call read_params(params_file, param_unit, param_ios)
     allocate (found_words(size(dictionary)*grid_size))
     found_count = 0
-    !$omp parallel private(tvisited, tword, twords, tcount, merge_position, start_row, start_column)
+    grid_row = grid_size
+    grid_col = grid_size
+
+    !$omp parallel private(tvisited, tword, twords, tcount,local_depth, merge_position, start_row, start_column)
     allocate (tvisited(grid_size, grid_size))
     ! This seems like a reasonably high cap
     allocate (twords(200))

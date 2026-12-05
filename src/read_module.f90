@@ -54,6 +54,8 @@ contains
         integer(idp), intent(inout) :: dict_stat
 
         ! Local variables
+
+        character(len=MAX_WORD_LENGTH), allocatable :: temp_dictionary(:)
         character(len=256) :: raw_word, trimmed, dict_msg
         integer(idp) :: word_length, line_count
         logical :: alpha
@@ -76,7 +78,8 @@ contains
         rewind (dict_unit)
         raw_word = ""
         if (allocated(dictionary)) deallocate (dictionary)
-        allocate (dictionary(line_count))
+        if (allocated(temp_dictionary)) deallocate (temp_dictionary)
+        allocate (temp_dictionary(line_count))
         do
             read (dict_unit, *, iostat=dict_stat) raw_word
             if (dict_stat /= 0) exit
@@ -90,9 +93,10 @@ contains
             word_count = word_count + 1
             !  and what dicitionary did you get this from??
             if (.not. alpha) cycle
-            dictionary(word_count) = trimmed(1:word_length)
+            temp_dictionary(word_count) = trimmed(1:word_length)
         end do
-
+        allocate (dictionary(word_count))
+        dictionary = temp_dictionary(1:word_count)
         close (dict_unit)
     end subroutine load_dictionary
 

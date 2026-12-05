@@ -59,7 +59,8 @@ contains
     recursive subroutine word_search(row, column, depth, &
                                      current_word, visited, local_words, local_count)
 
-        use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, idp
+        use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, &
+                                 idp, grid_row, grid_col
         use words_module, only: append_words_local
         implicit none
         integer(idp), intent(in) :: row, column, depth
@@ -69,9 +70,10 @@ contains
         integer(idp), intent(inout) :: local_count
 
         ! Local variables
-        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match
+        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match, num_letters
         character(len=MAX_WORD_LENGTH) :: prefix
-
+        ! TODO: Doesn't work for multi letter tiles
+        num_letters = len(letter_grid(row, column))
         current_word(depth:depth) = letter_grid(row, column)
         prefix = current_word(1:depth)
         first_match = lower_bound(prefix, word_count, dictionary)
@@ -91,8 +93,8 @@ contains
                     next_row = row + row_offset
                     next_column = column + column_offset
                     ! If out-of-bounds or visited then skip
-                    if (next_row < 1 .or. next_row > grid_size) cycle
-                    if (next_column < 1 .or. next_column > grid_size) cycle
+                    if (next_row < 1 .or. next_row > grid_row) cycle
+                    if (next_column < 1 .or. next_column > grid_col) cycle
                     if (visited(next_row, next_column)) cycle
                     call word_search(next_row, next_column, depth + 1, current_word, &
                                      visited, local_words, local_count)
@@ -102,12 +104,12 @@ contains
         visited(row, column) = .false.
         current_word(depth:depth) = ""
     end subroutine word_search
-    function confirm_found(word) result(found)
+    function confirm_found(word, dictionary_array) result(found)
         implicit none
-        character(len=*), intent(in) :: word
+        character(len=*), intent(in) :: word, dictionary_array(:)
         logical :: found
         found = .false.
-        if (any(trim(adjustl(word)) .eq. dictionary)) &
+        if (any(trim(adjustl(word)) .eq. dictionary_array)) &
             found = .true.
     end function confirm_found
 end module search_module

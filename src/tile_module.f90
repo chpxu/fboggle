@@ -109,8 +109,6 @@ contains
             if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
             piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
             piece_len = len(piece)
-            print *, piece_len
-            !write(tmp_word, "(A)") piece
             tmp_word(n + 1:n + piece_len) = piece
             n = n + piece_len
         end do

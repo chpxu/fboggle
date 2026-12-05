@@ -25,7 +25,8 @@ module global_module
     public :: idp, rdp, error_unit
     public :: MAX_WORD_LENGTH, MIN_WORD_LENGTH
     public :: dictionary, letter_grid, grid_size, word_count, tile_len
-    public :: found_words, max_tile_size
+    public :: grid_col, grid_row
+    public :: found_words, max_tile_size, all_words_in_grid
     ! Define module exports
     integer, parameter :: idp = int64
     integer, parameter :: rdp = real64
@@ -35,8 +36,9 @@ module global_module
     character(len=MAX_WORD_LENGTH), allocatable :: dictionary(:)
     character(len=MAX_WORD_LENGTH), allocatable :: found_words(:)
     character(len=:), allocatable :: letter_grid(:, :)
+    character(len=MAX_WORD_LENGTH), allocatable :: all_words_in_grid(:)
 
     integer(c_int), parameter :: max_tile_size = 1
-    integer(idp) :: grid_size, tile_len, word_count
+    integer(idp) :: grid_size, grid_col, grid_row, tile_len, word_count
 end module global_module
 

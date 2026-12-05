@@ -84,7 +84,7 @@ contains
   !!   21/11/2026
   !!  MODIFICATION HISTORY
   !!   02/12/2026 chpxu: move to char_module
-    pure function to_lower(text) result(lowered)
+    elemental pure function to_lower(text) result(lowered)
         implicit none
 
         character(len=*), intent(in) :: text

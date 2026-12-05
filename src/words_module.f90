@@ -18,7 +18,7 @@ module words_module
     use global_module, only: idp, MAX_WORD_LENGTH
     implicit none
     private
-    public :: append_words_local, remove_duplicates, sort_found_words
+    public :: append_words_local, remove_duplicates, sort_found_words, shrink_words
 contains
 
     ! -------------------------------------------------------------------
@@ -49,17 +49,17 @@ contains
   !!   23/11/2026 chpxu: iso_fortran_env int64
     subroutine append_words_local(words, local_word_count, candidate)
         implicit none
-        character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+        character(len=MAX_WORD_LENGTH), intent(inout) :: words(:)
         integer(idp), intent(inout) :: local_word_count
         character(len=*), intent(in) :: candidate
 
         ! Local variables
-        character(len=MAX_WORD_LENGTH), allocatable :: resized_word_list(:)
-        if (local_word_count == size(words)) then
-            allocate (resized_word_list(2*size(words)))
-            resized_word_list(1:local_word_count) = words
-            call move_alloc(resized_word_list, words)
-        end if
+        !character(len=MAX_WORD_LENGTH), allocatable :: resized_word_list(:)
+        !if (local_word_count == size(words)) then
+        !    allocate (resized_word_list(1+size(words)))
+        !    resized_word_list(1:local_word_count) = words
+        !    call move_alloc(words, resized_word_list)
+        !end if
         local_word_count = local_word_count + 1
         words(local_word_count) = candidate
     end subroutine append_words_local
@@ -147,4 +147,40 @@ contains
         end do
         found_word_count = nunique
     end subroutine remove_duplicates
+    ! -------------------------------------------------------------------
+    ! subroutine shrink_words
+    ! -------------------------------------------------------------------
+  !!  NAME
+  !!   shrink_words
+  !!  USAGE
+  !!    shrink_words(words, n)
+  !!  PURPOSE
+  !!    Use move_alloc to reduce the size of an array.
+  !!    This is needed because found_words, t_words are purposefully
+  !!      overallocated to account for duplicates. However the final
+  !!      word count is deduplicated so we can free memory like this
+  !!  INPUTS
+  !!   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+  !!      - array to shrink
+  !!    integer(idp), intent(in) :: n#
+  !!      - size to shrink to
+  !!  AUTHOR
+  !!   chpxu
+  !!  CREATION DATE
+  !!   05/12/2026
+  !!  MODIFICATION HISTORY
+    subroutine shrink_words(words, n)
+        implicit none
+        character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+        integer(idp), intent(in) :: n
+
+        character(len=MAX_WORD_LENGTH), allocatable :: tmp(:)
+
+        if (.not. allocated(words)) return
+        if (n >= size(words)) return
+
+        allocate (tmp(n))
+        if (n > 0) tmp = words(1:n)
+        call move_alloc(tmp, words)
+    end subroutine shrink_words
 end module words_module
