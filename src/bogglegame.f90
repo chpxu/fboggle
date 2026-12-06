@@ -13,6 +13,8 @@ module search_stuff
     character(len=MAX_WORD_LENGTH), allocatable :: twords(:)
 
     integer(c_int), parameter, public :: sizes(2) = [DEFAULT_GRID_ROWS, DEFAULT_GRID_COLS]
+
+    logical, public :: nghbr_map(product(sizes), product(sizes))
 end module
 
 program BoggleGame
@@ -34,13 +36,8 @@ program BoggleGame
     use default_module
     implicit none(type, external)
     ! Game variables
-    integer(c_int), parameter :: dimen = 2
-    character(len=max_tile_size), allocatable :: tile_array(:, :)
     integer(c_int) :: found_word_counter
-    logical :: nghbr_map(product(sizes), product(sizes))
     character(len=MAX_WORD_LENGTH) :: user_word
-    character(len=MAX_WORD_LENGTH), allocatable :: found_words_game(:)
-    logical :: is_user_word_in_grid, already_found
 
     ! Raylib settings
     integer(kind(screen_state)) :: current_screen
@@ -83,25 +80,7 @@ program BoggleGame
     ! Load into settings screen
     current_screen = settings_screen
     ! Pre-generate grid by default in the background on the first pass
-    call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
-    do i = 1, sizes(1)
-        do j = 1, sizes(2)
-            k = (i - 1)*sizes(2) + j
-            all_tiles(k)%letters = to_upper(trim(tile_array(i, j)))
-        end do
-    end do
-    call neighbour_lists(all_tiles, sizes(1), sizes(2), nghbr_map)
-    ! Load the default dictionary from default_module.f90
-    ! This allows the game to find words in the pre-generated grid and check for correctness
-    call load_dictionary_and_words(tile_of_letters=tile_array, err_msg=dict_err_msg)
-
-    ! At the start of the game, there are no duplicates nor words found,
-    ! Set these flags to false, if you don't, the game will enter bugged state
-    if (allocated(found_words_game)) deallocate (found_words_game)
-    allocate (found_words_game(1:size(found_words)))
-    found_words_game = ""
-    is_user_word_in_grid = .false.
-    already_found = .false.
+    call new_grid_reset_state(dict_err_msg_obj=dict_err_msg)
 
     ! Load settings objects in the background
     call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
@@ -122,30 +101,8 @@ program BoggleGame
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
             call init_button_interaction(submit_settings_button)
             call init_input_interaction(file_input)
-            if (submit_settings_button%selected) then
-                ! Update settings -> new dictionary and grid
-                call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
-                do i = 1, sizes(1)
-                    do j = 1, sizes(2)
-                        k = (i - 1)*sizes(2) + j
-                        all_tiles(k)%letters = to_upper(trim(tile_array(i, j)))
-                    end do
-                end do
-                call neighbour_lists(all_tiles, sizes(1), sizes(2), nghbr_map)
-
-                call load_dictionary_and_words(file_input%string, tile_array, dict_err_msg)
-
-                call create_message(dict_error_message, trim(dict_err_msg), MESSAGE_DURATION, RED)
-                ! Reset user's found words when settings is updated.
-                ! Also means game state is preserved if settings aren't updated
-                if (allocated(found_words_game)) deallocate (found_words_game)
-                allocate (found_words_game(1:size(found_words)))
-                found_words_game = ""
-                is_user_word_in_grid = .false.
-                already_found = .false.
-
-            end if
-
+            ! Update settings -> new dictionary and grid
+            if (submit_settings_button%selected) call new_grid_reset_state(file_input%string, dict_err_msg)
         case (gameplay_screen)
 
             call set_exit_key(KEY_ESCAPE)
@@ -285,7 +242,40 @@ program BoggleGame
     call close_window()
 
 contains
+    subroutine new_grid_reset_state(filepath, dict_err_msg_obj)
+        use search_stuff, only: sizes, nghbr_map
+        use global_module, only: idp, dimen, max_tile_size, tile_array, found_words_game, found_words, &
+                                 is_user_word_in_grid, already_found
+        use char_module, only: to_upper
+        use randgrid_module, only: generate_letter_grid
+        use nghbr_module, only: neighbour_lists
+        use tile_module, only: all_tiles
+        implicit none(type, external)
 
+        character(len=*), intent(in), optional :: filepath
+        character(len=*), intent(inout) :: dict_err_msg_obj
+        call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
+        do i = 1, sizes(1)
+            do j = 1, sizes(2)
+                k = (i - 1)*sizes(2) + j
+                all_tiles(k)%letters = to_upper(trim(tile_array(i, j)))
+            end do
+        end do
+        call neighbour_lists(all_tiles, sizes(1), sizes(2), nghbr_map)
+        if (present(filepath)) then
+            call load_dictionary_and_words(filepath, tile_array, dict_err_msg_obj)
+        else
+
+            call load_dictionary_and_words(tile_of_letters=tile_array, err_msg=dict_err_msg_obj)
+        end if
+
+        if (allocated(found_words_game)) deallocate (found_words_game)
+        allocate (found_words_game(1:size(found_words)))
+        found_words_game = ""
+        is_user_word_in_grid = .false.
+        already_found = .false.
+
+    end subroutine new_grid_reset_state
     subroutine load_dictionary_and_words(filepath, tile_of_letters, err_msg)
         use search_stuff
         use global_module, only: dict_unit, dict_stat, dictionary, grid_row, grid_col, letter_grid, word_count, &

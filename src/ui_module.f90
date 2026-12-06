@@ -1,3 +1,19 @@
+! -----------------------------------------------------------------------------
+! $Id$
+! -----------------------------------------------------------------------------
+! ui_module
+! -----------------------------------------------------------------------------
+!!  NAME
+!!   ui_module
+!!  PURPOSE
+!!   variables and procedures for the generation of ui elements in bogglegame
+!!  USES
+!!   intrinsic :: iso_c_binding
+!!  AUTHOR
+!!   chpxu
+!!  CREATION DATE
+!!   06/12/2026
+!!  MODIFICATION HISTORY
 module ui_module
     use raylib
     use raylib_util
@@ -9,7 +25,7 @@ module ui_module
     public :: button_type, init_button_interaction, create_button, draw_update_button
     integer(c_int), parameter :: max_input_length = 1024
 
-    ! An input box is a rect with hover state and dynamic text
+    ! An input box is a rect with hover state and character input
     type :: input_box_type
         type(rectangle_type) :: rect
         character(len=max_input_length) :: string, prestr
@@ -27,9 +43,11 @@ module ui_module
         type(color_type) :: fg_colour, bg_colour, fg_hover_colour, bg_hover_colour, fg_sel_colour, bg_sel_colour
     end type button_type
 contains
-    subroutine init_input_interaction(input_box)
+    subroutine init_input_interaction(input_box, key_filter)
         implicit none
         type(input_box_type), intent(inout) :: input_box
+        logical, intent(in), optional :: key_filter
+        logical :: default_key_filter
         integer(c_int) :: key
         assoc_obj:associate (obj => input_box)
         obj_props:associate (mouse_over => obj%mouse_over_input, &
@@ -49,8 +67,11 @@ contains
             call set_mouse_cursor(MOUSE_CURSOR_IBEAM)
             key = get_char_pressed()
             do while (key > 0)
-                if ((key >= 32) .and. (key <= 126) .and. &
-                    strlen < min(len(str), max_input_length)) then
+                ! Either the key filter is just normal characters or it can be restricted
+                ! The caller is relegated to checking obj%string if it contains the right characters
+                default_key_filter = ((key >= 32) .and. (key <= 126)) .or. (present(key_filter) .and. key_filter)
+                if (default_key_filter .and. strlen < min(len(str), max_input_length)) then
+
                     strlen = strlen + 1
                     str(strlen:strlen) = achar(key)
                 end if
