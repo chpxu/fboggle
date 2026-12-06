@@ -44,6 +44,12 @@ Some default English dictionaries are provided in the `dictionary` folder:
 
 Running the game is as simple as `./bogglegame` in the directory where it exists.
 
+## Docs
+
+To build docs, run 
+```sh
+ford README.md
+```
 ## Development
 
 See ./CONTRIBUTING.md.

@@ -1,0 +1,118 @@
+! -----------------------------------------------------------------------------
+! $Id$
+! -----------------------------------------------------------------------------
+! tile_module
+! -----------------------------------------------------------------------------
+!!  NAME
+!!   tile_module
+!!  PURPOSE
+!!    Holds variables and subroutines to do with tile drawing, creation and data
+!!      processing
+!!    This module is only used in bogglegame.f90
+!!  USES
+!!   intrinsic :: iso_c_binding
+!!  AUTHOR
+!!   chpxu
+!!  CREATION DATE
+!!   04/12/2026
+!!  MODIFICATION HISTORY
+
+module tile_module
+
+    use, intrinsic :: iso_c_binding, only: c_int
+    use raylib
+    use raylib_util
+    use global_module, only: max_tile_size, MAX_WORD_LENGTH
+    implicit none
+
+    private :: draw_tile_text
+    public :: tile_type
+    public :: draw_tile, cursor_over_tile
+    public :: all_tiles
+    type :: tile_type
+        character(len=max_tile_size) :: letters
+        integer(c_int) :: x = 0, y = 0
+        integer(c_int) :: height = 0, width = 0
+        logical :: hovered = .false.
+        logical :: selected = .false.
+        integer(c_int) :: order = 0
+    end type tile_type
+
+    type(tile_type), allocatable :: all_tiles(:)
+contains
+    subroutine draw_tile_text(text, pos_x, pos_y, width, height, colour)
+        implicit none
+        character(len=*), intent(in) :: text
+        integer(c_int), intent(in) :: pos_x, pos_y, width, height
+
+        type(color_type), intent(in) :: colour
+        integer(c_int) :: font_size, text_width
+
+        font_size = max(10, nint(0.8*height, c_int))
+        do
+            text_width = measure_text(f_c_str(text), font_size)
+            if (text_width <= nint(0.8*width, c_int) .or. font_size < 10) exit
+            font_size = font_size - 2
+        end do
+        call draw_text(f_c_str(text), &
+                       pos_x + (width/4), pos_y + (height/4), &
+                       font_size, colour)
+    end subroutine draw_tile_text
+    subroutine draw_tile(tile, static_bg_colour, static_fg_colour)
+        implicit none
+        type(tile_type), intent(inout) :: tile
+        type(color_type), intent(in) :: static_bg_colour, static_fg_colour
+        type(color_type) :: bg_colour, fg_colour
+        !x = margin_x + (i - 1)*(width + gap_x)
+        !y = margin_y + (j - 1)*(height + gap_y)
+        call cursor_over_tile(tile)
+        if (tile%order > 0) then
+            bg_colour = GOLD
+            fg_colour = BLACK
+        else if (tile%hovered) then
+            bg_colour = static_fg_colour
+            fg_colour = static_bg_colour
+        else
+            bg_colour = static_bg_colour
+            fg_colour = static_fg_colour
+        end if
+        call draw_rectangle(tile%x, tile%y, tile%width, tile%height, bg_colour)
+        call draw_tile_text(f_c_str(tile%letters), tile%x, tile%y, tile%width, tile%height, fg_colour)
+    end subroutine draw_tile
+
+    subroutine cursor_over_tile(tile)
+        implicit none
+        type(tile_type), intent(inout) :: tile
+        logical :: inside
+
+        integer(c_int) :: mouse_x, mouse_y
+        inside = .false.
+        mouse_x = get_mouse_x()
+        mouse_y = get_mouse_y()
+        tile%hovered = tile%x <= mouse_x .and. mouse_x < tile%x + tile%width &
+                       .and. tile%y <= mouse_y .and. mouse_y < tile%y + tile%height
+        tile%selected = tile%hovered .and. is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+    end subroutine cursor_over_tile
+    subroutine form_word_from_tiles(tile_indices, word)
+        use, intrinsic :: iso_c_binding, only: c_int
+        use char_module, only: to_lower
+        implicit none
+        integer(c_int), intent(in) :: tile_indices(:)
+        character(len=MAX_WORD_LENGTH), intent(out) :: word
+        integer :: i, n, piece_len
+        character(len=max_tile_size) :: piece
+        character(len=10) :: tmp_word
+        tmp_word = ""
+        piece = ""
+        n = 0
+        do i = 1, size(tile_indices)
+            if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
+            piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
+            piece_len = len(piece)
+            tmp_word(n + 1:n + piece_len) = piece
+            n = n + piece_len
+        end do
+        word = to_lower(trim(adjustl(tmp_word)))
+    end subroutine form_word_from_tiles
+
+end module tile_module

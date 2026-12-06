@@ -95,6 +95,7 @@
                 json-sort-cli.enable = true;
                 cmake-format.enable = true;
                 fprettify.enable = true;
+                tombi.enable = true;
               };
 
               settings = {

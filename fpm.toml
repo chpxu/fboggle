@@ -1,2 +1,40 @@
+name = "fortran-boggle"
+version = "0.1.0"
+license = "MIT"
+author = "chpxu"
+maintainer = "dev.chpxu@outlook.com"
+description = """
+Implementation of the popular word game Boggle in Modern Fortran 2018+ using raylib.
+"""
+keywords = ["mpi", "openmp", "parallel", "boggle", "recursion", "depth first search"]
+categories = ["game", "algorithm"]
+homepage = "https://github.com/chpxu/fboggle"
+#
+
+executable = [{ name = "fboggle", source-dir = "src", main = "boggle.f90" }, { name = "bogglegame", source-dir = "src", main = "bogglegame.f90" }]
+
 [dependencies]
 fortran-raylib = { git = "https://github.com/interkosmos/fortran-raylib" }
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[extra.ford]
+project = "fortran-boggle"
+
+# TOML allows comments, which is handy
+summary = """
+Implementation of the popular word game Boggle in Modern Fortran 2018+ using raylib.
+"""
+
+preprocess = true
+display = ["public"]
+max_frontpage_items = 4
+# An array of inline tables:
+extra_filetypes = [
+  { extension = "cpp", comment = "//" },
+  { extension = "sh", comment = "#", lexer = "bash" },
+  { extension = "py", comment = "#", lexer = "python" },
+]

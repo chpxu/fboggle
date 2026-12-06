@@ -82,6 +82,7 @@ in
               with pkgs;
               [
                 fortran-fpm
+                ford
                 fortls
                 raylib
                 cmake
