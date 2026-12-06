@@ -37,7 +37,7 @@ module global_module
     integer(idp), parameter :: MAX_WORD_LENGTH = 32
     integer(idp), parameter :: MIN_WORD_LENGTH = 3
 
-    integer(c_int), parameter :: max_tile_size = 1
+    integer(c_int), parameter :: max_tile_size = 2
     integer(c_int), parameter :: dimen = 2
     ! Dictionary and words
     character(len=1024) :: path_to_dictionary

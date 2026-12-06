@@ -63,8 +63,6 @@ contains
         type(tile_type), intent(inout) :: tile
         type(color_type), intent(in) :: static_bg_colour, static_fg_colour
         type(color_type) :: bg_colour, fg_colour
-        !x = margin_x + (i - 1)*(width + gap_x)
-        !y = margin_y + (j - 1)*(height + gap_y)
         call cursor_over_tile(tile)
         if (tile%order > 0) then
             bg_colour = GOLD
@@ -108,7 +106,7 @@ contains
         do i = 1, size(tile_indices)
             if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
             piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
-            piece_len = len(piece)
+            piece_len = len_trim(piece)
             tmp_word(n + 1:n + piece_len) = piece
             n = n + piece_len
         end do

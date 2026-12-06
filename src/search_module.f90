@@ -60,7 +60,7 @@ contains
                                      current_word, visited, local_words, local_count)
 
         use global_module, only: filtered_dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, &
-                                 idp, grid_row, grid_col
+                                 idp, grid_row, grid_col, max_tile_size
         use words_module, only: append_words_local
         implicit none
         integer(idp), intent(in) :: row, column, depth
@@ -70,23 +70,25 @@ contains
         integer(idp), intent(inout) :: local_count
 
         ! Local variables
-        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match, num_letters
+        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match, num_letters, new_depth, end_pos
         character(len=MAX_WORD_LENGTH) :: prefix
-        ! TODO: Doesn't work for multi letter tiles
-        num_letters = len(letter_grid(row, column))
-        current_word(depth:depth) = letter_grid(row, column)
-        prefix = current_word(1:depth)
+        num_letters = len_trim(letter_grid(row, column))
+        if (num_letters == 0) return
+        new_depth = depth + num_letters - 1
+        if (new_depth > MAX_WORD_LENGTH) return
+        current_word(depth:new_depth) = letter_grid(row, column) (1:num_letters)
+        prefix = current_word(1:new_depth)
         first_match = lower_bound(prefix, word_count, filtered_dictionary)
         !print *, first_match, depth, prefix
         if (first_match > word_count) return
-        if (filtered_dictionary(first_match) (1:depth) /= prefix(1:depth)) return
+        if (filtered_dictionary(first_match) (1:new_depth) /= prefix(1:new_depth)) return
 
         visited(row, column) = .true.
-        if (depth >= MIN_WORD_LENGTH .and. filtered_dictionary(first_match) == prefix) then
+        if (new_depth >= MIN_WORD_LENGTH .and. filtered_dictionary(first_match) == prefix) then
             call append_words_local(local_words, local_count, prefix)
         end if ! word found then append
 
-        if (depth < MAX_WORD_LENGTH) then
+        if (new_depth < MAX_WORD_LENGTH) then
             do row_offset = -1, 1
                 do column_offset = -1, 1
                     if (row_offset == 0 .and. column_offset == 0) cycle
@@ -96,13 +98,13 @@ contains
                     if (next_row < 1 .or. next_row > grid_row) cycle
                     if (next_column < 1 .or. next_column > grid_col) cycle
                     if (visited(next_row, next_column)) cycle
-                    call word_search(next_row, next_column, depth + 1, current_word, &
+                    call word_search(next_row, next_column, new_depth + 1, current_word, &
                                      visited, local_words, local_count)
                 end do ! column_offset
             end do ! row_offset
         end if ! depth <MAX_WORD_LENGTH
         visited(row, column) = .false.
-        current_word(depth:depth) = ""
+        current_word(depth:new_depth) = ""
     end subroutine word_search
     function confirm_found(word, dictionary_array) result(found)
         implicit none

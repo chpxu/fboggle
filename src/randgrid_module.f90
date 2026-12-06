@@ -79,14 +79,14 @@ contains
         integer(idp) :: idx, tile_len, n_letters
         real(rdp) :: random_real
         character(len=max_tile_size) :: tile
+        tile = ""
         call random_number(random_real)
-        tile_len = floor(random_real*max_tile_size)
-        call random_number(random_real)
-        n_letters = int(random_real*tile_len) + 1
+        n_letters = int(random_real*max_tile_size) + 1
+        n_letters = min(n_letters, max_tile_size)
         do idx = 1, n_letters
             tile(idx:idx) = random_letter()
         end do
-        letter_tile = tile
+        letter_tile = trim(tile)
     end subroutine generate_tiles
     function random_letter() result(letter)
 
