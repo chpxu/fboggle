@@ -32,6 +32,7 @@ module ui_module
         integer(c_int) :: strlen, frames_counter, fontsize
         logical :: mouse_over_input
         type(color_type) :: fg_colour, bg_colour
+        real(c_float) :: scale_x, scale_y, scale_w, scale_h, min_width, min_height  ! (0,1) for fractional scaling
     end type input_box_type
 
     ! A button is just a rectangle with fixed text and hover state that does something
@@ -69,7 +70,9 @@ contains
             do while (key > 0)
                 ! Either the key filter is just normal characters or it can be restricted
                 ! The caller is relegated to checking obj%string if it contains the right characters
-                default_key_filter = ((key >= 32) .and. (key <= 126)) .or. (present(key_filter) .and. key_filter)
+
+                default_key_filter = ((key >= 32) .and. (key <= 126))
+                if (present(key_filter)) default_key_filter = (default_key_filter .and. key_filter)
                 if (default_key_filter .and. strlen < min(len(str), max_input_length)) then
 
                     strlen = strlen + 1
@@ -91,17 +94,19 @@ contains
         end associate obj_props
         end associate assoc_obj
     end subroutine init_input_interaction
-    subroutine create_input_box(x, y, w, h, fg, bg, fontsize, prestr, input_box_object)
+    subroutine create_input_box(scale_x, scale_y, scale_w, scale_h, min_w, min_h, fg, bg, fontsize, prestr, input_box_object)
         implicit none
         integer(c_int), intent(in) :: fontsize
-        real(c_float), intent(in) :: x, y, w, h
+        real(c_float), intent(in) :: scale_x, scale_y, scale_w, scale_h, min_w, min_h
         type(color_type), intent(in) :: fg, bg
         character(len=*), intent(in) :: prestr
         type(input_box_type), intent(inout) :: input_box_object
-        input_box_object%rect%x = x
-        input_box_object%rect%y = y
-        input_box_object%rect%width = w
-        input_box_object%rect%height = h
+        input_box_object%rect%x = 0
+        input_box_object%rect%y = 0
+        input_box_object%rect%width = 0
+        input_box_object%rect%height = 0
+        input_box_object%min_height = min_h
+        input_box_object%min_width = min_w
         input_box_object%strlen = 0
         input_box_object%frames_counter = 0
         input_box_object%string = ""
@@ -109,6 +114,10 @@ contains
         input_box_object%fg_colour = fg
         input_box_object%bg_colour = bg
         input_box_object%fontsize = fontsize
+        input_box_object%scale_x = scale_x
+        input_box_object%scale_y = scale_y
+        input_box_object%scale_w = scale_w
+        input_box_object%scale_h = scale_h
         input_box_object%prestr = prestr
     end subroutine create_input_box
     subroutine draw_update_input(input_box_object)
@@ -120,10 +129,11 @@ contains
         assoc_obj:associate (obj => input_box_object)
         obj_prop:associate (rect => obj%rect, bg => obj%bg_colour, fg => obj%fg_colour, &
                             strlen => obj%strlen, str => obj%string)
-        rect%x = real(get_screen_width()/5)
-        rect%y = real(get_screen_height()/5)
-        rect%width = amax1(600.0, real(get_screen_width()/5))
-        rect%height = amax1(50.0_c_float, real(obj%fontsize))
+        rect%x = real(get_screen_width())*obj%scale_x
+        rect%y = real(get_screen_height())*obj%scale_y
+
+        rect%width = amax1(obj%min_width, obj%scale_w*get_screen_width())
+        rect%height = amax1(obj%min_height, obj%scale_h*get_screen_height())
         call draw_text(f_c_str(trim(obj%prestr)), &
                        int(rect%x - 5.0, c_int), &
                        int(rect%y - obj%fontsize - 10.0, c_int), obj%fontsize + 5, fg)

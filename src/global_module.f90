@@ -37,7 +37,7 @@ module global_module
     integer(idp), parameter :: MAX_WORD_LENGTH = 32
     integer(idp), parameter :: MIN_WORD_LENGTH = 3
 
-    integer(c_int), parameter :: max_tile_size = 2
+    integer(idp) :: max_tile_size = 1
     integer(c_int), parameter :: dimen = 2
     ! Dictionary and words
     character(len=1024) :: path_to_dictionary
@@ -50,12 +50,13 @@ module global_module
     ! Letter grid for word search
     character(len=:), allocatable :: letter_grid(:, :)
     ! tile_array for the game facing side - letter_grid is copied into tile_array
-    character(len=max_tile_size), allocatable :: tile_array(:, :)
+    character(len=:), allocatable :: tile_array(:, :)
     ! Valid words in a grid
     character(len=MAX_WORD_LENGTH), allocatable :: all_words_in_grid(:)
 
     logical :: is_user_word_in_grid, already_found
     integer(idp) :: dict_stat, dict_unit
-    integer(idp) :: grid_size, grid_col, grid_row, tile_len, word_count
+    integer(c_int) :: grid_row, grid_col
+    integer(idp) :: grid_size, tile_len, word_count
 end module global_module
 

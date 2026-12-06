@@ -27,46 +27,51 @@ module randgrid_module
                                                                 1, 4, 2, 7, 8, 2, 1, 6, 6, 9, 3, 1, 2, 1, 2, 1]
 
 contains
-    subroutine generate_letter_grid(dimen, sizes, max_tile_size, tile_array)
+    subroutine generate_letter_grid(dimen, tile_array)
+        use global_module, only: max_tile_size, grid_row, grid_col
         implicit none
 
-        integer(idp), intent(in) :: dimen, sizes(:)
-        integer(idp), intent(in) :: max_tile_size
-        character(len=max_tile_size), allocatable, intent(out) :: tile_array(..)
+        integer(idp), intent(in) :: dimen
+        !integer(idp), intent(in) :: max_tile_size
+        character(len=:), allocatable, intent(out) :: tile_array(:, :)
 
         ! Local variables
 
-        character(len=max_tile_size), allocatable :: row_letters(:)
+        character(len=:), allocatable :: row_letters(:)
         integer, allocatable :: seeds(:)
         integer :: seed_length
         integer(idp) :: i
 
-        if ((dimen > 3) .or. (size(sizes) > 3) .or. (rank(tile_array) > 3)) &
+        if ((dimen > 3) .or. (rank(tile_array) > 3)) &
             stop "Cannot have more than three dimensions in Boggle!"
-        if ((dimen /= rank(tile_array)) .or. (dimen /= size(sizes))) &
+        if ((dimen /= rank(tile_array))) &
             stop "Size of array of number of tiles in each dimension, sizes, not equal to number of dimensions, dimens"
         !if (allocated(tile_array)) deallocate(tile_array)
         call random_seed(size=seed_length)
-        seeds = 38594 + [(26*i, i=1, seed_length)]
+        seeds = 42069 + [(26*i, i=1, seed_length)]
         !call random_seed(put=seeds)
         ! Each tile should be automagically generated
-        allocate (row_letters(product(sizes)))
+
+        if (allocated(row_letters)) deallocate (row_letters)
+        allocate (character(len=max_tile_size) :: row_letters(grid_col*grid_row))
         call generate_tiles(max_tile_size, row_letters)
         !grid_size = sizes(idx)
-        select rank (tile_array)
-        rank (1)
-            allocate (tile_array(sizes(1)))
-            tile_array = reshape(row_letters, shape(tile_array))
-        rank (2)
-            allocate (tile_array(sizes(1), sizes(2)))
+        !select rank (tile_array)
+        ! rank (1)
+        !     allocate (character(len=max_tile_size) :: tile_array(grid_row))
+        !     tile_array = reshape(row_letters, shape(tile_array))
+        ! rank (2)
 
-            tile_array = reshape(row_letters, shape(tile_array))
-        rank (3)
-            allocate (tile_array(sizes(1), sizes(2), sizes(3)))
-            tile_array = reshape(row_letters, shape(tile_array))
-        rank default
-            stop "Cannot allocate letters for beyond-3D Boggle"
-        end select
+        if (allocated(tile_array)) deallocate (tile_array)
+        allocate (character(len=max_tile_size) :: tile_array(grid_row, grid_col))
+
+        tile_array = reshape(row_letters, shape(tile_array))
+        !rank (3)
+        !    allocate (character(len=max_tile_size) :: tile_array(sizes(1), sizes(2), sizes(3)))
+        !    tile_array = reshape(row_letters, shape(tile_array))
+        !rank default
+        !    stop "Cannot allocate letters for beyond-2D Boggle"
+        !end select
         deallocate (row_letters)
     end subroutine generate_letter_grid
     impure elemental subroutine generate_tiles(max_tile_size, letter_tile)

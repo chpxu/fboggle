@@ -1,6 +1,6 @@
 module search_stuff
     use, intrinsic :: iso_c_binding, only: c_int
-    use global_module, only: MAX_WORD_LENGTH, idp
+    use global_module, only: MAX_WORD_LENGTH, idp, grid_row, grid_col
     use default_module, only: DEFAULT_GRID_COLS, DEFAULT_GRID_ROWS
     implicit none
     private
@@ -14,7 +14,6 @@ module search_stuff
 
     integer(c_int), parameter, public :: sizes(2) = [DEFAULT_GRID_ROWS, DEFAULT_GRID_COLS]
 
-    logical, public :: nghbr_map(product(sizes), product(sizes))
 end module
 
 program BoggleGame
@@ -53,43 +52,66 @@ program BoggleGame
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
     ! Settings screen
-    type(input_box_type) :: file_input
+    type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
     type(button_type) :: submit_settings_button
     ! Message toasts
     type(message_type) :: too_short_message, not_word_message, found_word_message, &
-                          duplicate_word_message, dict_error_message
+                          duplicate_word_message, dict_error_message, &
+                          tile_input_err_message, grid_input_err_message, &
+                          too_long_message
 
+    character(len=128) :: tile_input_err_msg_str, grid_row_input_err_msg_str, grid_col_input_err_msg_str
+    ! Numeric keys IDs
+    logical :: posint_num_key, num_key
+    integer :: tile_input_ios, grid_row_ios, grid_col_ios
     ! Initialise raylib window and settings
     call set_config_flags(FLAG_MSAA_4X_HINT)
     call set_config_flags(FLAG_WINDOW_RESIZABLE)
     call init_window(SCREEN_WIDTH, SCREEN_HEIGHT, f_c_str('fBoggle'))
     call set_target_fps(60)
 
-    ! Allocate arrays for the game
-    allocate (all_tiles(product(sizes)))
-    allocate (selected(product(sizes)))
-
     ! Initalise variables
-    n_selected = 0
-    dict_err_msg = ""
-    selected = 0
+
     found_word_counter = 0
-    grid_row = sizes(1)
-    grid_col = sizes(2)
+    dict_err_msg = ""
+    n_selected = 0
+    grid_row = DEFAULT_GRID_ROWS
+    grid_col = DEFAULT_GRID_COLS
     last_tile = 0
+    max_tile_size = DEFAULT_MAX_LETTER_PER_TILE
     ! Load into settings screen
+    ! Allocate arrays for the game
+    allocate (all_tiles(grid_row*grid_col))
+    do i = 1, size(all_tiles)
+        allocate (character(len=max_tile_size) :: all_tiles(i)%letters)
+    end do
+    allocate (selected(grid_row*grid_col))
+    selected = 0
     current_screen = settings_screen
     ! Pre-generate grid by default in the background on the first pass
     call new_grid_reset_state(dict_err_msg_obj=dict_err_msg)
 
     ! Load settings objects in the background
-    call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
-                          amax1(600.0, real(get_screen_width()/5)), 50.0_c_float, &
-                          MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
-    call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
-                       MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 40, submit_settings_button)
+    call create_input_box(0.2, 0.2, 0.2, 0.05, real(measure_text(f_c_str("DICTIONARY PATH"), 40), c_float), 50.0, &
+                          MAROON, LIGHTGRAY, 40, "DICTIONARY PATH", file_input)
+    ! call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
+    !                       amax1(600.0, real(get_screen_width()/5)), 50.0_c_float, 0.1,&
+    !                       MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
 
-    !! Game Window loop begins
+    ! Letter per tile input
+
+    call create_input_box(0.2, 0.4, 0.2, 0.05, real(measure_text(f_c_str("TILES PER LETTER"), 40), c_float), 50.0, &
+                          MAROON, LIGHTGRAY, 40, "TILES PER LETTER", tile_input)
+
+    ! Grid size inputs
+    call create_input_box(0.2, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), 50.0, &
+                          MAROON, LIGHTGRAY, 40, "ROWS", grid_row_input)
+    call create_input_box(0.5, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), 50.0, &
+                          MAROON, LIGHTGRAY, 40, "COLUMNS", grid_col_input)
+    ! Submit settings button
+    call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
+                       MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
+        !! Game Window loop begins
     do while (.not. window_should_close())
         ! select case for screen state, use outside of drawing and inside drawing, per screen
         win_w = get_screen_width()
@@ -98,11 +120,63 @@ program BoggleGame
         select case (current_screen)
         case (settings_screen)
             call set_exit_key(KEY_NULL)
+            posint_num_key = (is_key_pressed(KEY_ONE) .or. &
+                              is_key_pressed(KEY_TWO) .or. &
+                              is_key_pressed(KEY_THREE) .or. &
+                              is_key_pressed(KEY_FOUR) .or. &
+                              is_key_pressed(KEY_FIVE) .or. &
+                              is_key_pressed(KEY_SIX) .or. &
+                              is_key_pressed(KEY_SEVEN) .or. &
+                              is_key_pressed(KEY_EIGHT) .or. &
+                              is_key_pressed(KEY_NINE))
+
+            num_key = (posint_num_key .or. is_key_pressed(KEY_ZERO))
+
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
             call init_button_interaction(submit_settings_button)
             call init_input_interaction(file_input)
+            call init_input_interaction(grid_row_input, num_key)
+            call init_input_interaction(grid_col_input, num_key)
+            call init_input_interaction(tile_input, posint_num_key)
             ! Update settings -> new dictionary and grid
-            if (submit_settings_button%selected) call new_grid_reset_state(file_input%string, dict_err_msg)
+            if (submit_settings_button%selected) then
+                ! TODO: can I simplifiy this?
+                ! if it is not numeric, max_tile_size left in previous state
+                if (max_tile_size > MAX_WORD_LENGTH) &
+              call create_message(too_long_message, "Tile size cannot be longer than every word", MESSAGE_DURATION, RED)
+                if (verify(tile_input%string(1:len_trim(tile_input%string)), "0123456789") == 0 &
+                    .and. len_trim(tile_input%string) > 0) then
+                    read (tile_input%string, *) max_tile_size
+                    ! Avoids max_tile_size being set to 0
+                    max_tile_size = max(int(1, idp), max_tile_size)
+                else
+                    write (tile_input_err_msg_str, '(A, I0)') "Error setting tile input, it is left as ", max_tile_size
+                    call create_message(tile_input_err_message, tile_input_err_msg_str, MESSAGE_DURATION, RED)
+                end if
+                ! If grid row is error
+                if (verify(grid_row_input%string(1:len_trim(grid_row_input%string)), "0123456789") == 0 &
+                    .and. len_trim(grid_row_input%string) > 0) then
+                    read (grid_row_input%string, *) grid_row
+                    ! minimum is 4x4 grid for Boggle
+                    grid_row = max(4, grid_row)
+
+                else
+                  write (grid_row_input_err_msg_str, '(A, I0)') "Error setting grid row input, it is left as ", grid_row
+                    call create_message(grid_input_err_message, grid_row_input_err_msg_str, MESSAGE_DURATION, RED)
+                end if
+
+                ! If grid col is error
+                if (verify(grid_col_input%string(1:len_trim(grid_col_input%string)), "0123456789") == 0 &
+                    .and. len_trim(grid_col_input%string) > 0) then
+                    read (grid_col_input%string, *) grid_col
+                    ! minimum is 4x4 grid for Boggle
+                    grid_col = max(4, grid_col)
+                else
+                  write (grid_col_input_err_msg_str, '(A, I0)') "Error setting grid col input, it is left as ", grid_col
+                    call create_message(grid_input_err_message, grid_col_input_err_msg_str, MESSAGE_DURATION, RED)
+                end if
+                call new_grid_reset_state(file_input%string, dict_err_msg)
+            end if
         case (gameplay_screen)
 
             call set_exit_key(KEY_ESCAPE)
@@ -114,14 +188,14 @@ program BoggleGame
             gap_y = nint(GAP_FRAC*win_h*0.8, c_int)
 
             ! Whatever space remains is divided evenly among the tiles
-            grid_w = real(win_w*0.8 - 2*margin_x - (sizes(1) - 1)*gap_x)
-            grid_h = real(win_h*0.8 - 2*margin_y - (sizes(2) - 1)*gap_y)
-            tile_w = max(1, int(grid_w/sizes(2), c_int))
-            tile_h = max(1, int(grid_h/sizes(1), c_int))
+            grid_w = real(win_w*0.8 - 2*margin_x - (grid_row - 1)*gap_x)
+            grid_h = real(win_h*0.8 - 2*margin_y - (grid_col - 1)*gap_y)
+            tile_w = max(1, int(grid_w/grid_col, c_int))
+            tile_h = max(1, int(grid_h/grid_row, c_int))
 
-            do i = 1, sizes(1)
-                do j = 1, sizes(2)
-                    k = (i - 1)*sizes(2) + j
+            do i = 1, grid_row
+                do j = 1, grid_col
+                    k = (i - 1)*grid_col + j
                     x = margin_x + (i - 1)*(tile_w + gap_x)
                     y = margin_y + (j - 1)*(tile_h + gap_y)
                     all_tiles(k)%x = x
@@ -131,7 +205,7 @@ program BoggleGame
                 end do
             end do
             ! Tile behaviour
-            do k = 1, product(sizes)
+            do k = 1, grid_row*grid_col
                 if (.not. all_tiles(k)%selected) cycle
                 ! Case 1: first tile of sequence
                 if (all_tiles(k)%order == 0 .and. all(all_tiles%order == 0)) then
@@ -210,6 +284,9 @@ program BoggleGame
         select case (current_screen)
         case (settings_screen)
             call draw_update_input(file_input)
+            call draw_update_input(tile_input)
+            call draw_update_input(grid_row_input)
+            call draw_update_input(grid_col_input)
             call draw_update_button(get_screen_width()*0.5, get_screen_height()*0.8, submit_settings_button)
 
             call draw_text(f_c_str("Press 'Update Settings' to start a new game with your updated settings."), &
@@ -224,9 +301,10 @@ program BoggleGame
                            int(file_input%rect%y + file_input%rect%height + 40), 20, GRAY)
             call draw_text(f_c_str("Leave blank for default dictionary"), int(file_input%rect%x), &
                            int(file_input%rect%y + file_input%rect%height + 20), 20, GRAY)
-
+            call draw_message(tile_input_err_message)
+            call draw_message(grid_input_err_message)
         case (gameplay_screen)
-            do k = 1, product(sizes)
+            do k = 1, grid_row*grid_col
                 call draw_tile(all_tiles(k), LIGHTGRAY, BLACK)
             end do
 
@@ -243,32 +321,39 @@ program BoggleGame
 
 contains
     subroutine new_grid_reset_state(filepath, dict_err_msg_obj)
-        use search_stuff, only: sizes, nghbr_map
-        use global_module, only: idp, dimen, max_tile_size, tile_array, found_words_game, found_words, &
-                                 is_user_word_in_grid, already_found
+        use global_module, only: idp, dimen, tile_array, found_words_game, found_words, &
+                                 is_user_word_in_grid, already_found, grid_row, grid_col
         use char_module, only: to_upper
         use randgrid_module, only: generate_letter_grid
-        use nghbr_module, only: neighbour_lists
+        use nghbr_module, only: neighbour_lists, nghbr_map
         use tile_module, only: all_tiles
         implicit none(type, external)
 
         character(len=*), intent(in), optional :: filepath
         character(len=*), intent(inout) :: dict_err_msg_obj
-        call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
-        do i = 1, sizes(1)
-            do j = 1, sizes(2)
-                k = (i - 1)*sizes(2) + j
+        ! Initialise new tile
+        if (allocated(all_tiles)) deallocate (all_tiles)
+        allocate (all_tiles(grid_row*grid_col))
+        do i = 1, size(all_tiles)
+            allocate (character(len=max_tile_size) :: all_tiles(i)%letters)
+
+        end do
+
+        call generate_letter_grid(int(dimen, idp), tile_array)
+
+        do i = 1, grid_row
+            do j = 1, grid_col
+                k = (i - 1)*grid_col + j
                 all_tiles(k)%letters = to_upper(trim(tile_array(i, j)))
             end do
         end do
-        call neighbour_lists(all_tiles, sizes(1), sizes(2), nghbr_map)
+        call neighbour_lists(all_tiles, grid_row, grid_col)
         if (present(filepath)) then
             call load_dictionary_and_words(filepath, tile_array, dict_err_msg_obj)
         else
 
             call load_dictionary_and_words(tile_of_letters=tile_array, err_msg=dict_err_msg_obj)
         end if
-
         if (allocated(found_words_game)) deallocate (found_words_game)
         allocate (found_words_game(1:size(found_words)))
         found_words_game = ""
@@ -340,8 +425,9 @@ contains
         end do
         call shrink_words(filtered_dictionary, word_count)
         if (allocated(found_words)) deallocate (found_words)
-        allocate (found_words(size(filtered_dictionary)*product(sizes)))
-
+        allocate (found_words(size(filtered_dictionary)))
+        if (allocated(letter_grid)) deallocate (letter_grid)
+        allocate (character(len=max_tile_size) :: letter_grid(grid_row, grid_col))
         letter_grid = to_lower(tile_of_letters)
         found_count = 0
         !$omp parallel  private(tvisited, local_depth, tword, twords, tcount, merge_position, start_row, start_column)

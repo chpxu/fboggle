@@ -30,7 +30,7 @@ module tile_module
     public :: draw_tile, cursor_over_tile
     public :: all_tiles
     type :: tile_type
-        character(len=max_tile_size) :: letters
+        character(len=:), allocatable :: letters
         integer(c_int) :: x = 0, y = 0
         integer(c_int) :: height = 0, width = 0
         logical :: hovered = .false.
@@ -74,6 +74,7 @@ contains
             bg_colour = static_bg_colour
             fg_colour = static_fg_colour
         end if
+
         call draw_rectangle(tile%x, tile%y, tile%width, tile%height, bg_colour)
         call draw_tile_text(f_c_str(tile%letters), tile%x, tile%y, tile%width, tile%height, fg_colour)
     end subroutine draw_tile
