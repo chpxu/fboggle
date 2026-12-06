@@ -97,6 +97,9 @@ program BoggleGame
 
     ! At the start of the game, there are no duplicates nor words found,
     ! Set these flags to false, if you don't, the game will enter bugged state
+    if (allocated(found_words_game)) deallocate (found_words_game)
+    allocate (found_words_game(1:size(found_words)))
+    found_words_game = ""
     is_user_word_in_grid = .false.
     already_found = .false.
 
@@ -136,7 +139,7 @@ program BoggleGame
                 ! Reset user's found words when settings is updated.
                 ! Also means game state is preserved if settings aren't updated
                 if (allocated(found_words_game)) deallocate (found_words_game)
-                allocate (found_words_game(size(found_words)))
+                allocate (found_words_game(1:size(found_words)))
                 found_words_game = ""
                 is_user_word_in_grid = .false.
                 already_found = .false.
@@ -209,8 +212,13 @@ program BoggleGame
                 end if
             end do
 
-            if (is_key_pressed(KEY_ENTER) .and. n_selected < MIN_WORD_LENGTH) &
+            if (is_key_pressed(KEY_ENTER) .and. n_selected < MIN_WORD_LENGTH) then
                 call create_message(too_short_message, "Words must be at least 3 letters long", MESSAGE_DURATION, RED)
+                selected = 0
+                all_tiles%order = 0
+                n_selected = 0
+                last_tile = 0
+            end if
 
             if (is_key_pressed(KEY_ENTER) .and. n_selected >= MIN_WORD_LENGTH) then
                 call form_word_from_tiles(selected, user_word)
