@@ -64,7 +64,7 @@ contains
         if (dict_stat /= 0) then
             print '(/2x, A)', 'Cannot open dictionary file: '
             print '(A)', trim(dict_msg)
-            call abort
+            !call abort
         end if
         ! Read file twice: once to set word_count and second to store words
         ! dictionary file assumed one word per line, letters only
@@ -100,7 +100,7 @@ contains
         close (dict_unit)
     end subroutine load_dictionary
 
-! -------------------------------------------------------------------
+    ! -------------------------------------------------------------------
     ! subroutine read_params
     ! -------------------------------------------------------------------
   !!  NAME

@@ -11,7 +11,7 @@ program Boggle
     integer(idp) :: outputios, outputunit
     integer(idp) :: found_count, tcount, merge_position, start_row, start_column, start_index, local_depth
     integer(idp) :: i
-    integer(idp) :: dict_unit, dict_ios, param_unit, param_ios
+    integer(idp) :: param_unit, param_ios
 
     logical, allocatable :: tvisited(:, :)
 
@@ -21,7 +21,7 @@ program Boggle
     if (command_argument_count() >= 1) then
         call get_command_argument(1, dictionary_file)
     end if
-    call load_dictionary(dictionary_file, dict_unit, dict_ios)
+    call load_dictionary(dictionary_file, dict_unit, dict_stat)
     ! For parameters, default to params.txt, otherwise load user-supplied file params_file
     params_file = 'params.txt'
     if (command_argument_count() >= 2) then
