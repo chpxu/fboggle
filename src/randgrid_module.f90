@@ -50,7 +50,7 @@ contains
         !if (allocated(tile_array)) deallocate(tile_array)
         call random_seed(size=seed_length)
         seeds = 38594 + [(26*i, i=1, seed_length)]
-        call random_seed(put=seeds)
+        !call random_seed(put=seeds)
         ! Each tile should be automagically generated
         allocate (row_letters(product(sizes)))
         call generate_tiles(max_tile_size, row_letters)
