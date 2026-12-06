@@ -16,7 +16,8 @@ if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
         )
     endif()
     set(FVERSION -std=f2018)
-    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION} -Wall -Wextra)
+    set(BOGGLE_RELEASE_FLAGS -O3 ${FVERSION} -Wall -Wextra
+                             -fmax-array-constructor=300000)
     set(BOGGLE_DEBUG_FLAGS
         ${FVERSION}
         -g
@@ -25,7 +26,8 @@ if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
         -Wextra
         -pedantic
         -fcheck=all
-        -fbacktrace)
+        -fbacktrace
+        -fmax-array-constructor=300000)
 
 elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "LLVMFlang")
     if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 21)

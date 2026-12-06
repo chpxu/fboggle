@@ -39,9 +39,7 @@ contains
         character(len=max_tile_size), allocatable :: row_letters(:)
         integer, allocatable :: seeds(:)
         integer :: seed_length
-        integer(idp) :: i, idx, tile_idx, letter_pos, n_letters, grid_size, tile_len, row_idx, column_idx
-        integer(idp) :: iounit, ios
-        real(rdp) :: random_real
+        integer(idp) :: i
 
         if ((dimen > 3) .or. (size(sizes) > 3) .or. (rank(tile_array) > 3)) &
             stop "Cannot have more than three dimensions in Boggle!"

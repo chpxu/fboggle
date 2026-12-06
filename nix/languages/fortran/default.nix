@@ -110,7 +110,7 @@ in
                     echo 'y' | rm -r "$PWD/build/"
                   fi
                   cmake -S . -B build/ -D CMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-                  cmake --build build
+                  cmake --build build -j 
                 '';
                 help = "Build fBoggle project.`";
               }

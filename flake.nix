@@ -149,6 +149,7 @@
                       "-l"
                       "120"
                     ];
+                    excludes = [ "src/default_module.f90" ];
                   };
                 };
               };

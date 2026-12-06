@@ -1,5 +1,7 @@
 module search_stuff
+    use, intrinsic :: iso_c_binding, only: c_int
     use global_module, only: MAX_WORD_LENGTH, idp
+    use default_module, only: DEFAULT_GRID_COLS, DEFAULT_GRID_ROWS
     implicit none
     private
     public :: found_count, tcount, merge_position, start_row, start_column, start_index, local_depth
@@ -9,6 +11,8 @@ module search_stuff
     logical, allocatable :: tvisited(:, :)
     character(len=MAX_WORD_LENGTH) :: tword
     character(len=MAX_WORD_LENGTH), allocatable :: twords(:)
+
+    integer(c_int), parameter, public :: sizes(2) = [DEFAULT_GRID_ROWS, DEFAULT_GRID_COLS]
 end module
 
 program BoggleGame
@@ -27,15 +31,20 @@ program BoggleGame
     use ui_module
     use words_module
     use search_stuff
+    use default_module
     implicit none(type, external)
-    type(message_type) :: too_short_message, not_word_message, found_word_message, &
-                          duplicate_word_message, dict_error_message
-    ! Game settings
-    integer(kind(screen_state)) :: current_screen
+    ! Game variables
     integer(c_int), parameter :: dimen = 2
-    integer(c_int), parameter :: sizes(2) = [4, 4]
     character(len=max_tile_size), allocatable :: tile_array(:, :)
+    integer(c_int) :: found_word_counter
+    logical :: nghbr_map(product(sizes), product(sizes))
+    character(len=MAX_WORD_LENGTH) :: user_word
+    character(len=MAX_WORD_LENGTH), allocatable :: found_words_game(:)
+    logical :: is_user_word_in_grid, already_found
+
     ! Raylib settings
+    integer(kind(screen_state)) :: current_screen
+    !! Screen state enum
     integer, parameter :: SCREEN_WIDTH = 800
     integer, parameter :: SCREEN_HEIGHT = 450
     real(c_float), parameter :: MARGIN_FRAC = 0.05
@@ -43,34 +52,37 @@ program BoggleGame
     real(c_double), parameter :: MESSAGE_DURATION = 1
     integer(c_int) :: win_w, win_h, i, j, k, n_selected
     integer(c_int) :: margin_x, margin_y, gap_x, gap_y
-    integer(c_int) :: x, y, tile_w, tile_h, last_tile, found_word_counter
+    integer(c_int) :: x, y, tile_w, tile_h, last_tile
     real(c_float) :: grid_w, grid_h
-    logical :: nghbr_map(product(sizes), product(sizes))
-    character(len=MAX_WORD_LENGTH) :: user_word
-    character(len=MAX_WORD_LENGTH), allocatable :: found_words_game(:)
     character(len=max_input_length) :: dict_err_msg
-    logical :: is_user_word_in_grid, already_found
     ! Settings screen
     type(input_box_type) :: file_input
     type(button_type) :: submit_settings_button
+    ! Message toasts
+    type(message_type) :: too_short_message, not_word_message, found_word_message, &
+                          duplicate_word_message, dict_error_message
 
-    n_selected = 0
-    dict_err_msg = ""
+    ! Initialise raylib window and settings
     call set_config_flags(FLAG_MSAA_4X_HINT)
     call set_config_flags(FLAG_WINDOW_RESIZABLE)
     call init_window(SCREEN_WIDTH, SCREEN_HEIGHT, f_c_str('fBoggle'))
     call set_target_fps(60)
 
-    !allocate (tile_array(sizes(1), sizes(2)))
+    ! Allocate arrays for the game
     allocate (all_tiles(product(sizes)))
     allocate (selected(product(sizes)))
+
+    ! Initalise variables
+    n_selected = 0
+    dict_err_msg = ""
     selected = 0
     found_word_counter = 0
     grid_row = sizes(1)
     grid_col = sizes(2)
     last_tile = 0
+    ! Load into settings screen
     current_screen = settings_screen
-    ! Load default dictionary and pre-generate grid by default if user does not fill in path
+    ! Pre-generate grid by default in the background on the first pass
     call generate_letter_grid(int(dimen, idp), int(sizes, idp), int(max_tile_size, idp), tile_array)
     do i = 1, sizes(1)
         do j = 1, sizes(2)
@@ -79,19 +91,23 @@ program BoggleGame
         end do
     end do
     call neighbour_lists(all_tiles, sizes(1), sizes(2), nghbr_map)
-
+    ! Load the default dictionary from default_module.f90
+    ! This allows the game to find words in the pre-generated grid and check for correctness
     call load_dictionary_and_words(tile_of_letters=tile_array, err_msg=dict_err_msg)
-    !##################### END WORD SEARCH ############################
-    ! At the start of the game, there are no duplicates nor words found, set to false
+
+    ! At the start of the game, there are no duplicates nor words found,
+    ! Set these flags to false, if you don't, the game will enter bugged state
     is_user_word_in_grid = .false.
     already_found = .false.
-    ! Launch game
 
+    ! Load settings objects in the background
     call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
                           amax1(600.0, real(get_screen_width()/5)), 50.0_c_float, &
                           MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
     call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
                        MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 40, submit_settings_button)
+
+    !! Game Window loop begins
     do while (.not. window_should_close())
         ! select case for screen state, use outside of drawing and inside drawing, per screen
         win_w = get_screen_width()
@@ -117,7 +133,16 @@ program BoggleGame
                 call load_dictionary_and_words(file_input%string, tile_array, dict_err_msg)
 
                 call create_message(dict_error_message, trim(dict_err_msg), MESSAGE_DURATION, RED)
+                ! Reset user's found words when settings is updated.
+                ! Also means game state is preserved if settings aren't updated
+                if (allocated(found_words_game)) deallocate (found_words_game)
+                allocate (found_words_game(size(found_words)))
+                found_words_game = ""
+                is_user_word_in_grid = .false.
+                already_found = .false.
+
             end if
+
         case (gameplay_screen)
 
             call set_exit_key(KEY_ESCAPE)
@@ -145,7 +170,7 @@ program BoggleGame
                     all_tiles(k)%height = tile_h
                 end do
             end do
-! Tile behaviour
+            ! Tile behaviour
             do k = 1, product(sizes)
                 if (.not. all_tiles(k)%selected) cycle
                 ! Case 1: first tile of sequence
@@ -214,6 +239,7 @@ program BoggleGame
 
         end select
 
+        !! Window drawing for each screen_state
         call begin_drawing()
         call clear_background(RAYWHITE)
         select case (current_screen)
@@ -254,23 +280,27 @@ contains
 
     subroutine load_dictionary_and_words(filepath, tile_of_letters, err_msg)
         use search_stuff
-        use global_module, only: dict_unit, dict_stat, dictionary, grid_row, grid_col, letter_grid
+        use global_module, only: dict_unit, dict_stat, dictionary, grid_row, grid_col, letter_grid, word_count, &
+                                 MAX_WORD_LENGTH, MIN_WORD_LENGTH, filtered_dictionary
+        use default_module, only: DEFAULT_GLOBAL_DICTIONARY
+        use char_module, only: to_lower
         implicit none
         character(len=*), intent(in), optional :: filepath
 
         character(len=max_tile_size), intent(in) :: tile_of_letters(:, :)
         character(len=max_input_length), intent(out) :: err_msg
-
-        logical :: file_exists, use_default_dictionary
+        character(len=MAX_WORD_LENGTH) :: trimmed
+        integer :: word_length
+        logical :: file_exists, use_default_dictionary, alpha
 
         use_default_dictionary = .true.
-! Load dictionary
-        ! TODO: let user supply this
         ! ################### WORD SEARCH LOOP #############################
         ! Dictionary now loaded, so we call the word_search routine to find
         ! every word in a given grid, so it will be taken as the source of truth
         !file="dictionary/sowpods.txt"
         err_msg = ""
+        ! Before loading a dictionary, there are no words!
+        word_count = 0
         if (present(filepath)) then
             if (len(trim(filepath)) > 0) then
                 inquire (file=trim(adjustl(filepath)), exist=file_exists)
@@ -284,16 +314,35 @@ contains
         end if
         if (use_default_dictionary) then
 
-            call load_dictionary("dictionary/sowpods.txt", dict_unit, dict_stat)
+            !call load_dictionary("dictionary/sowpods.txt", dict_unit, dict_stat)
+            ! Load the default dictionary from  memory. This contains ALL valid words
+            if (allocated(dictionary)) deallocate (dictionary)
+            allocate (dictionary(size(DEFAULT_GLOBAL_DICTIONARY)))
+            dictionary = DEFAULT_GLOBAL_DICTIONARY
         else
 
             call load_dictionary(trim(adjustl(filepath)), dict_unit, dict_stat)
         end if
+
+        if (allocated(filtered_dictionary)) deallocate (filtered_dictionary)
+        allocate (filtered_dictionary(size(dictionary)))
+
         do i = 1, size(dictionary)
-            dictionary(i) = trim(adjustl(dictionary(i)))
+            trimmed = to_lower(trim(adjustl(dictionary(i))))
+            word_length = len_trim(trimmed)
+            ! In Boggle, normally 3 letter words is the minimum
+            if (word_length > MAX_WORD_LENGTH .or. word_length < MIN_WORD_LENGTH) cycle
+            alpha = verify(trimmed(1:word_length), &
+                           'abcdefghijklmnopqrstuvwxyz') == 0
+            ! If this word for some reason has non-letters, skip,
+            word_count = word_count + 1
+            !  and what dicitionary did you get this from??
+            if (.not. alpha) cycle
+            filtered_dictionary(word_count) = trimmed(1:word_length)
         end do
+        call shrink_words(filtered_dictionary, word_count)
         if (allocated(found_words)) deallocate (found_words)
-        allocate (found_words(size(dictionary)*product(sizes)))
+        allocate (found_words(size(filtered_dictionary)*product(sizes)))
 
         letter_grid = to_lower(tile_of_letters)
         found_count = 0
@@ -301,7 +350,7 @@ contains
         allocate (tvisited(grid_row, grid_col))
         ! This seems like a reasonably high cap, since theoretical upper bound
         ! is that each thread cannot hold more than entire dictionary
-        allocate (twords(size(dictionary)))
+        allocate (twords(size(filtered_dictionary)))
         tvisited = .false.
         tword = " "
         tcount = 0
@@ -329,12 +378,9 @@ contains
         call remove_duplicates(found_words, found_count)
         call shrink_words(found_words, found_count)
         print '(/1x, A, I10, A)', 'Found ', found_count, ' word(s):'
-        do i = 1, size(found_words)
-            print *, "found_word: ", found_words(i)
-        end do
+        !do i = 1, size(found_words)
+        !    print *, "found_word: ", found_words(i)
+        !end do
 
-        if (allocated(found_words_game)) deallocate (found_words_game)
-        allocate (found_words_game(size(dictionary)))
-        found_words_game = ""
     end subroutine load_dictionary_and_words
 end program BoggleGame

@@ -59,7 +59,7 @@ contains
     recursive subroutine word_search(row, column, depth, &
                                      current_word, visited, local_words, local_count)
 
-        use global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, &
+        use global_module, only: filtered_dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, &
                                  idp, grid_row, grid_col
         use words_module, only: append_words_local
         implicit none
@@ -76,13 +76,13 @@ contains
         num_letters = len(letter_grid(row, column))
         current_word(depth:depth) = letter_grid(row, column)
         prefix = current_word(1:depth)
-        first_match = lower_bound(prefix, word_count, dictionary)
+        first_match = lower_bound(prefix, word_count, filtered_dictionary)
         !print *, first_match, depth, prefix
         if (first_match > word_count) return
-        if (dictionary(first_match) (1:depth) /= prefix(1:depth)) return
+        if (filtered_dictionary(first_match) (1:depth) /= prefix(1:depth)) return
 
         visited(row, column) = .true.
-        if (depth >= MIN_WORD_LENGTH .and. dictionary(first_match) == prefix) then
+        if (depth >= MIN_WORD_LENGTH .and. filtered_dictionary(first_match) == prefix) then
             call append_words_local(local_words, local_count, prefix)
         end if ! word found then append
 

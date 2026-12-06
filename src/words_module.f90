@@ -47,7 +47,7 @@ contains
   !!   22/11/2026
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
-    subroutine append_words_local(words, local_word_count, candidate)
+    recursive subroutine append_words_local(words, local_word_count, candidate)
         implicit none
         character(len=MAX_WORD_LENGTH), intent(inout) :: words(:)
         integer(idp), intent(inout) :: local_word_count

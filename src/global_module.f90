@@ -25,7 +25,7 @@ module global_module
     public :: idp, rdp, error_unit
     public :: MAX_WORD_LENGTH, MIN_WORD_LENGTH
     public :: path_to_dictionary
-    public :: dictionary, letter_grid, grid_size, word_count, tile_len
+    public :: dictionary, letter_grid, grid_size, word_count, tile_len, filtered_dictionary
     public :: grid_col, grid_row
     public :: found_words, max_tile_size, all_words_in_grid
     public :: dict_stat, dict_unit
@@ -37,6 +37,7 @@ module global_module
     integer(idp), parameter :: MIN_WORD_LENGTH = 3
     character(len=1024) :: path_to_dictionary
     character(len=MAX_WORD_LENGTH), allocatable :: dictionary(:)
+    character(len=MAX_WORD_LENGTH), allocatable :: filtered_dictionary(:)
     character(len=MAX_WORD_LENGTH), allocatable :: found_words(:)
     character(len=:), allocatable :: letter_grid(:, :)
     character(len=MAX_WORD_LENGTH), allocatable :: all_words_in_grid(:)

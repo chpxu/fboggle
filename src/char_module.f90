@@ -43,7 +43,7 @@ contains
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
   !!   02/12/2026 chpxu: move to char_module
-    pure integer(idp) function lower_bound(string, word_count, dictionary)
+    pure recursive integer(idp) function lower_bound(string, word_count, dictionary)
         implicit none
         character(len=*), intent(in) :: string
         character(len=*), intent(in) :: dictionary(:)

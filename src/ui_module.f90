@@ -183,7 +183,7 @@ contains
         rect%height = amax1(50.0_c_float, real(obj%fontsize + 10.0))
         call draw_rectangle_rec(rect, bg)
         ! If hover and clicked
-        if (obj%mouse_over .and. is_mouse_button_down(MOUSE_BUTTON_LEFT)) then
+        if (obj%mouse_over .and. is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) then
             call draw_rectangle_rec(rect, obj%bg_sel_colour)
             call draw_text(f_c_str(trim(str(1:strlen))), &
                            int(rect%x + 5.0, c_int), &
