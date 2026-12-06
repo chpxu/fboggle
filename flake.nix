@@ -60,7 +60,12 @@
               };
             };
             imports = [ userConfig ]; # settings from config.nix defined by user
-
+            packages = rec {
+              fboggle = pkgs.callPackage ./package.nix {
+                fortran-raylib = inputs.fortran-raylib.packages.${system}.default;
+              };
+              default = fboggle;
+            };
             devshells.default = {
               devshell.startup.git-hooks.text = config.pre-commit.installationScript;
               packages = [

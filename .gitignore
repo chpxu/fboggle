@@ -9,3 +9,4 @@ benchmarks/params*
 found.txt
 .direnv
 .pre-commit*
+result

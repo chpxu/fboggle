@@ -251,24 +251,25 @@ program BoggleGame
                 last_tile = 0
             end if
 
-            if (is_key_pressed(KEY_ENTER) .and. n_selected >= MIN_WORD_LENGTH) then
+            if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then
                 call form_word_from_tiles(selected, user_word)
-
-                is_user_word_in_grid = confirm_found(user_word, found_words)
-                if (found_word_counter > 0) &
-                    already_found = any(found_words_game(1:found_word_counter) == user_word)
-                if (.not. is_user_word_in_grid) then
-
-                    call create_message(not_word_message, "This is not a word!", MESSAGE_DURATION, RED)
-                else if (already_found) then
-                    ! If it is a valid word AND it is already a word found by user
-                    call create_message(duplicate_word_message, "You already found this word!", MESSAGE_DURATION, RED)
+                if (len_trim(user_word) < MIN_WORD_LENGTH) then
+                    call create_message(too_short_message, "Word is too short!", MESSAGE_DURATION, RED)
                 else
-                    ! If it is a valid word in the grid AND it is not in the array of found words (found_words_game)
-                    found_word_counter = found_word_counter + 1
-                    call create_message(found_word_message, "Nice! You found a word!", MESSAGE_DURATION, GREEN)
-                    found_words_game(found_word_counter) = user_word
+                    is_user_word_in_grid = confirm_found(user_word, found_words)
+                    already_found = .false.
+                    if (found_word_counter > 0) &
+                        already_found = any(found_words_game(1:found_word_counter) == user_word)
 
+                    if (.not. is_user_word_in_grid) then
+                        call create_message(not_word_message, "This is not a word!", MESSAGE_DURATION, RED)
+                    else if (already_found) then
+                      call create_message(duplicate_word_message, "You already found this word!", MESSAGE_DURATION, RED)
+                    else
+                        found_word_counter = found_word_counter + 1
+                        call create_message(found_word_message, "Nice! You found a word!", MESSAGE_DURATION, GREEN)
+                        found_words_game(found_word_counter) = user_word
+                    end if
                 end if
 
                 selected = 0

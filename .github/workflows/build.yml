@@ -1,0 +1,55 @@
+name: Build fboggle with Nix
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            runner: ubuntu-24.04
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Build
+        run: nix build .#default --print-build-logs
+
+       - name: Bundle fboggle
+        id: package
+        run: |
+          VERSION="${{ github.event.release.tag_name || github.sha }}"
+          NAME="fboggle-${VERSION}-${{ matrix.system }}"
+          nix bundle --bundler github:NixOS/bundlers#toArx .#default -o bundle
+          cp -L bundle "${NAME}"
+          chmod +x "${NAME}"
+          echo "file=${NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fboggle-${{ matrix.system }}
+          path: ${{ steps.package.outputs.file }}
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            "${{ steps.package.outputs.file }}" --clobber

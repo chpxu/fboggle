@@ -100,7 +100,7 @@ contains
         character(len=MAX_WORD_LENGTH), intent(out) :: word
         integer :: i, n, piece_len
         character(len=max_tile_size) :: piece
-        character(len=10) :: tmp_word
+        character(len=100) :: tmp_word
         tmp_word = ""
         piece = ""
         n = 0
@@ -108,10 +108,12 @@ contains
             if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
             piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
             piece_len = len_trim(piece)
-            tmp_word(n + 1:n + piece_len) = piece
+            if (piece_len == 0) cycle
+            if (n + piece_len > MAX_WORD_LENGTH) stop "Total length of word too long"
+            word(n + 1:n + piece_len) = piece
             n = n + piece_len
         end do
-        word = to_lower(trim(adjustl(tmp_word)))
+        word = to_lower(word)
     end subroutine form_word_from_tiles
 
 end module tile_module
