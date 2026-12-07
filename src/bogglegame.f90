@@ -19,7 +19,7 @@ end module
 program BoggleGame
     use :: raylib
     use :: raylib_util
-    use, intrinsic :: iso_c_binding, only: c_int, c_double
+    use, intrinsic :: iso_c_binding, only: c_int, c_double, c_int8_t
     use global_module
     use char_module
     use randgrid_module, only: generate_letter_grid
@@ -33,6 +33,7 @@ program BoggleGame
     use words_module
     use search_stuff
     use default_module
+    use assets_module
     implicit none(type, external)
     ! Game variables
     integer(c_int) :: found_word_counter
@@ -46,12 +47,12 @@ program BoggleGame
     real(c_float), parameter :: MARGIN_FRAC = 0.05
     real(c_float), parameter :: GAP_FRAC = 0.015
     real(c_double), parameter :: MESSAGE_DURATION = 1
-    integer(c_int) :: win_w, win_h, i, j, k, n_selected
+    integer(c_int) :: win_w, win_h, i, j, k, n_selected, frames_counter
     integer(c_int) :: margin_x, margin_y, gap_x, gap_y
     integer(c_int) :: x, y, tile_w, tile_h, last_tile
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
-    ! Settings screen
+    ! Logo    ! Settings screen
     type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
     type(button_type) :: submit_settings_button
     ! Message toasts
@@ -72,6 +73,9 @@ program BoggleGame
 
     ! Initalise variables
 
+    !fboggle_logo = load_image(f_c_str("/fboggle2.svg"))
+    ! Was initialised in assets_module.f90, must be unloaded as it has been loaded into texture
+    call load_assets()
     found_word_counter = 0
     dict_err_msg = ""
     n_selected = 0
@@ -87,7 +91,7 @@ program BoggleGame
     end do
     allocate (selected(grid_row*grid_col))
     selected = 0
-    current_screen = settings_screen
+    current_screen = title_screen
     ! Pre-generate grid by default in the background on the first pass
     call new_grid_reset_state(dict_err_msg_obj=dict_err_msg)
 
@@ -118,6 +122,13 @@ program BoggleGame
         win_h = get_screen_height()
 
         select case (current_screen)
+        case (title_screen)
+            frames_counter = frames_counter + 1
+            if (frames_counter > 1.5/get_frame_time()) then
+                print *, get_frame_time()
+                current_screen = settings_screen
+                frames_counter = 0
+            end if
         case (settings_screen)
             call set_exit_key(KEY_NULL)
             posint_num_key = (is_key_pressed(KEY_ONE) .or. &
@@ -283,6 +294,10 @@ program BoggleGame
         call begin_drawing()
         call clear_background(RAYWHITE)
         select case (current_screen)
+        case (title_screen)
+            call draw_texture(logo_texture, &
+                              get_screen_width()/2 - logo_texture%width/2, &
+                              get_screen_height()/2 - logo_texture%height/2, WHITE)
         case (settings_screen)
             call draw_update_input(file_input)
             call draw_update_input(tile_input)
@@ -317,7 +332,7 @@ program BoggleGame
         call end_drawing()
 
     end do
-
+    call unload_assets()
     call close_window()
 
 contains

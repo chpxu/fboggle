@@ -10,3 +10,4 @@ found.txt
 .direnv
 .pre-commit*
 result
+.cache

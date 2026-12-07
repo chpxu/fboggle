@@ -5,8 +5,7 @@ project(
     VERSION 0.1
     DESCRIPTION
         "A Fortran2018 implementation of the word game Boggle - word searcher and raylib game"
-    LANGUAGES Fortran)
-enable_language(Fortran)
+    LANGUAGES Fortran C)
 # Compiler checks due to raylib
 if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     if(CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 15)

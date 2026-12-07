@@ -1,8 +1,8 @@
-# fBoggle
+# ![fBoggle](./fboggle2.svg)
 
-A high-performance Fortran program and game with the aim to find every English word possible in a grid of $N \times N$ letters. This project is not affiliated with the original game, nor Netflix games. 
+A high-performance Fortran program and game with the aim to find every English word possible in a grid of $M \times N$ letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.
 
-This project will compile 2 user-facing executables
+This project exposes 2 user-facing executables
 
 1. `fboggle` 
 2. `bogglegame`
