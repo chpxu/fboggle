@@ -20,7 +20,7 @@ module char_module
     use global_module, only: idp
     implicit none
     private
-    public :: lower_bound, to_lower, to_upper, clean_chars
+    public :: lower_bound, to_lower, to_upper
 contains
     ! -------------------------------------------------------------------
     ! function lower_bound

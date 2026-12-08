@@ -109,6 +109,7 @@ contains
             piece = trim(all_tiles(tile_indices(i))%letters)
             !print *, piece
             piece_len = len_trim(piece)
+            print *, piece
             if (piece_len == 0) cycle
             if (n + piece_len > MAX_WORD_LENGTH) stop "Total length of word too long"
             word(n + 1:n + piece_len) = piece

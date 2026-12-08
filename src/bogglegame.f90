@@ -255,17 +255,11 @@ program BoggleGame
                     last_tile = 0
                 end if
             end do
-
-            if (is_key_pressed(KEY_ENTER) .and. n_selected < MIN_WORD_LENGTH) then
-                call create_message(too_short_message, "Words must be at least 3 letters long", MESSAGE_DURATION, RED)
-                selected = 0
-                all_tiles%order = 0
-                n_selected = 0
-                last_tile = 0
-            end if
+            ! Required so string is not filled with junk
             user_word = ' '
             if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then
                 call form_word_from_tiles(selected, user_word)
+                print *, user_word
                 if (len_trim(user_word) < MIN_WORD_LENGTH) then
                     call create_message(too_short_message, "Word is too short!", MESSAGE_DURATION, RED)
                 else
