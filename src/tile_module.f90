@@ -98,7 +98,7 @@ contains
         implicit none
         integer(c_int), intent(in) :: tile_indices(:)
         character(len=MAX_WORD_LENGTH), intent(out) :: word
-        integer :: i, n, piece_len
+        integer :: i, j, n, piece_len
         character(len=max_tile_size) :: piece
         character(len=100) :: tmp_word
         tmp_word = ""
@@ -106,14 +106,18 @@ contains
         n = 0
         do i = 1, size(tile_indices)
             if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
-            piece = trim(adjustl(all_tiles(tile_indices(i))%letters))
+            piece = trim(all_tiles(tile_indices(i))%letters)
+            !print *, piece
             piece_len = len_trim(piece)
             if (piece_len == 0) cycle
             if (n + piece_len > MAX_WORD_LENGTH) stop "Total length of word too long"
             word(n + 1:n + piece_len) = piece
             n = n + piece_len
         end do
-        word = to_lower(word)
+        word = trim(adjustl(to_lower(word)))
+        do j = 1, n
+          
+        end do 
     end subroutine form_word_from_tiles
 
 end module tile_module

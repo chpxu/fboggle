@@ -37,6 +37,7 @@ program BoggleGame
     implicit none(type, external)
     ! Game variables
     integer(c_int) :: found_word_counter
+    real(c_float) :: title_timer
     character(len=MAX_WORD_LENGTH) :: user_word
 
     ! Raylib settings
@@ -92,6 +93,7 @@ program BoggleGame
     allocate (selected(grid_row*grid_col))
     selected = 0
     current_screen = title_screen
+    title_timer = 0.0
     ! Pre-generate grid by default in the background on the first pass
     call new_grid_reset_state(dict_err_msg_obj=dict_err_msg)
 
@@ -115,6 +117,7 @@ program BoggleGame
     ! Submit settings button
     call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
                        MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
+
         !! Game Window loop begins
     do while (.not. window_should_close())
         ! select case for screen state, use outside of drawing and inside drawing, per screen
@@ -123,11 +126,10 @@ program BoggleGame
 
         select case (current_screen)
         case (title_screen)
-            frames_counter = frames_counter + 1
-            if (frames_counter > 1.5/get_frame_time()) then
-                print *, get_frame_time()
+            title_timer = title_timer + get_frame_time()
+            if (title_timer > 1.0 - get_frame_time() ) then
                 current_screen = settings_screen
-                frames_counter = 0
+                title_timer = 0.0
             end if
         case (settings_screen)
             call set_exit_key(KEY_NULL)
@@ -261,7 +263,7 @@ program BoggleGame
                 n_selected = 0
                 last_tile = 0
             end if
-
+            user_word = ' '
             if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then
                 call form_word_from_tiles(selected, user_word)
                 if (len_trim(user_word) < MIN_WORD_LENGTH) then

@@ -15,11 +15,12 @@
 !!  27/11/2026
 !!  MODIFICATION HISTORY
 !!   02/12/2026 chpxu: proper declaration of variables
+!!  08/12/2026 chpxu: add clean_chars function
 module char_module
     use global_module, only: idp
     implicit none
     private
-    public :: lower_bound, to_lower, to_upper
+    public :: lower_bound, to_lower, to_upper, clean_chars
 contains
     ! -------------------------------------------------------------------
     ! function lower_bound
