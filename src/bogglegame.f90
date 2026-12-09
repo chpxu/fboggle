@@ -34,6 +34,7 @@ program BoggleGame
     use search_stuff
     use default_module
     use assets_module
+    use key_module, only: key_select, update_key_select
     implicit none(type, external)
     ! Game variables
     integer(c_int) :: found_word_counter
@@ -66,6 +67,10 @@ program BoggleGame
     ! Numeric keys IDs
     logical :: posint_num_key, num_key
     integer :: tile_input_ios, grid_row_ios, grid_col_ios
+    ! Keyboard gameplay for the tiles
+    type(key_select) :: key_sel_obj
+    integer(c_int) :: key_sel_row, key_sel_col
+    logical :: key_updated
     ! Initialise raylib window and settings
     call set_config_flags(FLAG_MSAA_4X_HINT)
     call set_config_flags(FLAG_WINDOW_RESIZABLE)
@@ -73,7 +78,10 @@ program BoggleGame
     call set_target_fps(60)
 
     ! Initalise variables
-
+    key_sel_obj%row_key = -1
+    key_sel_obj%elapsed_time = 0.0
+    key_sel_row = 0
+    key_sel_col = 0
     !fboggle_logo = load_image(f_c_str("/fboggle2.svg"))
     ! Was initialised in assets_module.f90, must be unloaded as it has been loaded into texture
     call load_assets()
@@ -127,7 +135,7 @@ program BoggleGame
         select case (current_screen)
         case (title_screen)
             title_timer = title_timer + get_frame_time()
-            if (title_timer > 1.0 - get_frame_time() ) then
+            if (title_timer > 1.0 - get_frame_time()) then
                 current_screen = settings_screen
                 title_timer = 0.0
             end if
@@ -191,7 +199,44 @@ program BoggleGame
                 call new_grid_reset_state(file_input%string, dict_err_msg)
             end if
         case (gameplay_screen)
-
+            call update_key_select(key_sel_obj, key_sel_row, key_sel_col, key_updated)
+            !print *, key_sel_col, key_sel_row
+            if (key_sel_col > 0 .and. key_sel_row > 0) then
+                k = (key_sel_row - 1)*grid_col + key_sel_col
+                if (all_tiles(k)%order == 0 .and. all(all_tiles%order == 0)) then
+                    n_selected = 1
+                    all_tiles(k)%order = n_selected
+                    last_tile = k
+                    selected(1) = k
+                    ! Case 2: A previously selected cell, and if the next cell is nghbr
+                else if (all_tiles(k)%order == 0 .and. nghbr_map(last_tile, k)) then
+                    n_selected = n_selected + 1
+                    all_tiles(k)%order = n_selected
+                    last_tile = k
+                    ! Store new tile in order
+                    selected(n_selected) = k
+                    ! Last cell undone
+                else if (all_tiles(k)%order == last_tile) then
+                    selected(n_selected:) = 0
+                    n_selected = n_selected - 1
+                    all_tiles(k)%order = 0
+                    if (n_selected > 0) then
+                        last_tile = findloc(all_tiles%order, n_selected, dim=1)
+                    else
+                        last_tile = 0
+                        selected = 0
+                        all_tiles%order = 0
+                        n_selected = 0
+                        last_tile = 0
+                    end if
+                    ! Default: reset all to unselected
+                else
+                    selected = 0
+                    all_tiles%order = 0
+                    n_selected = 0
+                    last_tile = 0
+                end if
+            end if
             call set_exit_key(KEY_ESCAPE)
             if (is_key_pressed(KEY_S)) current_screen = settings_screen
             ! Margins and gaps scale with each dimension separately
@@ -259,7 +304,6 @@ program BoggleGame
             user_word = ' '
             if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then
                 call form_word_from_tiles(selected, user_word)
-                print *, user_word
                 if (len_trim(user_word) < MIN_WORD_LENGTH) then
                     call create_message(too_short_message, "Word is too short!", MESSAGE_DURATION, RED)
                 else

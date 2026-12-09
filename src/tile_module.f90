@@ -41,7 +41,7 @@ module tile_module
     type(tile_type), allocatable :: all_tiles(:)
 contains
     subroutine draw_tile_text(text, pos_x, pos_y, width, height, colour)
-      use assets_module, only: c059_bold
+        use assets_module, only: c059_bold
         implicit none
         character(len=*), intent(in) :: text
         integer(c_int), intent(in) :: pos_x, pos_y, width, height
@@ -58,8 +58,8 @@ contains
             if (text_width <= nint(0.8*width, c_int) .or. font_size < 10) exit
             font_size = font_size - 2
         end do
-        call draw_text_ex(c059_bold,f_c_str(text), &
-                       font_position, real(font_size, c_float), font_spacing, colour)
+        call draw_text_ex(c059_bold, f_c_str(text), &
+                          font_position, real(font_size, c_float), font_spacing, colour)
     end subroutine draw_tile_text
     subroutine draw_tile(tile, static_bg_colour, static_fg_colour)
         implicit none
@@ -119,9 +119,7 @@ contains
             n = n + piece_len
         end do
         word = trim(adjustl(to_lower(word)))
-        do j = 1, n
-          
-        end do 
+
     end subroutine form_word_from_tiles
 
 end module tile_module

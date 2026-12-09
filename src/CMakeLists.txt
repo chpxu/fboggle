@@ -21,7 +21,7 @@ target_link_libraries(
     PRIVATE boggle fortran-raylib::fortran-raylib # provides raylib.mod and
                                                   # links raylib
 )
-target_sources(bogglegame PRIVATE screen_module.f90 ui_module.f90 message_module.f90 nghbr_module.f90 tile_module.f90)
+target_sources(bogglegame PRIVATE screen_module.f90 ui_module.f90 message_module.f90 nghbr_module.f90 tile_module.f90 key_module.f90)
 
 add_library(assets_mod STATIC ${CMAKE_SOURCE_DIR}/includes/fbogglelogo.c ${CMAKE_SOURCE_DIR}/includes/C059-Bold.c)
 target_include_directories(assets_mod PRIVATE ${CMAKE_SOURCE_DIR}/includes)
