@@ -41,22 +41,25 @@ module tile_module
     type(tile_type), allocatable :: all_tiles(:)
 contains
     subroutine draw_tile_text(text, pos_x, pos_y, width, height, colour)
+      use assets_module, only: c059_bold
         implicit none
         character(len=*), intent(in) :: text
         integer(c_int), intent(in) :: pos_x, pos_y, width, height
 
         type(color_type), intent(in) :: colour
         integer(c_int) :: font_size, text_width
-
-        font_size = max(10, nint(0.8*height, c_int))
+        type(vector2_type) :: font_position
+        real(c_float), parameter :: font_spacing = 2.0
+        font_size = amax1(10.0, real(floor(0.8*height), c_float))
+        font_position%x = pos_x + (width/4)
+        font_position%y = pos_y + (height/4)
         do
             text_width = measure_text(f_c_str(text), font_size)
             if (text_width <= nint(0.8*width, c_int) .or. font_size < 10) exit
             font_size = font_size - 2
         end do
-        call draw_text(f_c_str(text), &
-                       pos_x + (width/4), pos_y + (height/4), &
-                       font_size, colour)
+        call draw_text_ex(c059_bold,f_c_str(text), &
+                       font_position, real(font_size, c_float), font_spacing, colour)
     end subroutine draw_tile_text
     subroutine draw_tile(tile, static_bg_colour, static_fg_colour)
         implicit none
