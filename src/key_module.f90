@@ -29,6 +29,7 @@ module key_module
     implicit none(type, external)
     private :: dbl_keypress_timeout
     public :: key_select, update_key_select
+    public :: numeric_keys, npad_numeric_keys, any_numkey_pressed, num_key_pressed
 
     ! TODO: this becomes a setting
     ! Keytimeoutnin seconds
@@ -37,6 +38,16 @@ module key_module
         integer(c_int) :: row_key
         real(c_double) :: elapsed_time
     end type key_select
+
+    ! NUMERIC KEYS
+    integer(kind(KEY_ONE)), parameter :: numeric_keys(10) = [ &
+                                         KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR, KEY_FIVE, KEY_SIX, KEY_SEVEN, &
+                                         KEY_EIGHT, KEY_NINE, KEY_ZERO]
+    integer(kind(KEY_KP_1)), parameter :: npad_numeric_keys(10) = [ &
+                                          KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, &
+                                          KEY_KP_8, KEY_KP_9, KEY_KP_0]
+    logical :: any_numkey_pressed(20)
+
 contains
     subroutine is_double_keypress(key_press, is_down)
         implicit none(type, external)
@@ -104,4 +115,18 @@ contains
         end if
 
     end subroutine update_key_select
+
+    subroutine num_key_pressed()
+        implicit none(type, external)
+
+        integer :: i
+        ! 1-10
+        do i = 1, size(numeric_keys)
+            any_numkey_pressed(i) = is_key_pressed(numeric_keys(i))
+        end do
+        do i = 1, size(npad_numeric_keys)
+            any_numkey_pressed(i + 10) = is_key_pressed(npad_numeric_keys(i))
+        end do
+
+    end subroutine num_key_pressed
 end module key_module

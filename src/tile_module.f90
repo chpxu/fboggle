@@ -44,20 +44,28 @@ contains
         use assets_module, only: c059_bold
         implicit none
         character(len=*), intent(in) :: text
+        ! tile positions meant to contain the text
         integer(c_int), intent(in) :: pos_x, pos_y, width, height
 
         type(color_type), intent(in) :: colour
-        integer(c_int) :: font_size, text_width
-        type(vector2_type) :: font_position
+        integer(c_int) :: font_size
+        type(vector2_type) :: font_position, text_size
         real(c_float), parameter :: font_spacing = 2.0
-        font_size = amax1(10.0, real(floor(0.8*height), c_float))
-        font_position%x = pos_x + (width/4)
-        font_position%y = pos_y + (height/4)
+        integer(c_int), parameter :: min_font_size = 10, font_step = 1
+
+        font_size = int(floor(0.8*height), c_int)
+        font_size = max(min_font_size, font_size - mod(font_size, font_step))
         do
-            text_width = measure_text(f_c_str(text), font_size)
-            if (text_width <= nint(0.8*width, c_int) .or. font_size < 10) exit
-            font_size = font_size - 2
+            text_size = measure_text_ex(c059_bold, f_c_str(text), &
+                                        real(font_size, c_float), font_spacing)
+            if (text_size%x <= 1.0*width .or. font_size <= min_font_size) exit
+            font_size = int(floor(1.0*height), c_int)
+            font_size = max(min_font_size, font_size - mod(font_size, font_step))
+            !font_size = font_size - 2
         end do
+        font_position%x = real(nint(real(pos_x, c_float) + 0.5*(width - text_size%x)), c_float)
+        font_position%y = real(nint(real(pos_y, c_float) + 0.5*(height - text_size%y)), c_float)
+
         call draw_text_ex(c059_bold, f_c_str(text), &
                           font_position, real(font_size, c_float), font_spacing, colour)
     end subroutine draw_tile_text
@@ -101,7 +109,7 @@ contains
         implicit none
         integer(c_int), intent(in) :: tile_indices(:)
         character(len=MAX_WORD_LENGTH), intent(out) :: word
-        integer :: i, j, n, piece_len
+        integer :: i, n, piece_len
         character(len=max_tile_size) :: piece
         character(len=100) :: tmp_word
         tmp_word = ""
@@ -110,9 +118,7 @@ contains
         do i = 1, size(tile_indices)
             if (tile_indices(i) < 1 .or. tile_indices(i) > size(all_tiles)) cycle
             piece = trim(all_tiles(tile_indices(i))%letters)
-            !print *, piece
             piece_len = len_trim(piece)
-            print *, piece
             if (piece_len == 0) cycle
             if (n + piece_len > MAX_WORD_LENGTH) stop "Total length of word too long"
             word(n + 1:n + piece_len) = piece

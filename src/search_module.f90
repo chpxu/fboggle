@@ -60,7 +60,7 @@ contains
                                      current_word, visited, local_words, local_count)
 
         use global_module, only: filtered_dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH, &
-                                 idp, grid_row, grid_col, max_tile_size
+                                 idp, grid_row, grid_col
         use words_module, only: append_words_local
         implicit none
         integer(idp), intent(in) :: row, column, depth
@@ -70,7 +70,7 @@ contains
         integer(idp), intent(inout) :: local_count
 
         ! Local variables
-        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match, num_letters, new_depth, end_pos
+        integer(idp) :: row_offset, column_offset, next_row, next_column, first_match, num_letters, new_depth
         character(len=MAX_WORD_LENGTH) :: prefix
         num_letters = len_trim(letter_grid(row, column))
         if (num_letters == 0) return

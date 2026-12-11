@@ -48,7 +48,7 @@ contains
             stop "Size of array of number of tiles in each dimension, sizes, not equal to number of dimensions, dimens"
         !if (allocated(tile_array)) deallocate(tile_array)
         call random_seed(size=seed_length)
-        seeds = 42069 + [(26*i, i=1, seed_length)]
+        seeds = int(42069, idp) + [(26*i, i=1, seed_length)]
         !call random_seed(put=seeds)
         ! Each tile should be automagically generated
 
@@ -81,7 +81,7 @@ contains
         character(len=max_tile_size), intent(out) :: letter_tile
 
         ! Local variables
-        integer(idp) :: idx, tile_len, n_letters
+        integer(idp) :: idx, n_letters
         real(rdp) :: random_real
         character(len=max_tile_size) :: tile
         tile = ""

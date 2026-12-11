@@ -58,5 +58,6 @@ module global_module
     integer(idp) :: dict_stat, dict_unit
     integer(c_int) :: grid_row, grid_col
     integer(idp) :: grid_size, tile_len, word_count
+
 end module global_module
 

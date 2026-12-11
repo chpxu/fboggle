@@ -34,7 +34,7 @@ program BoggleGame
     use search_stuff
     use default_module
     use assets_module
-    use key_module, only: key_select, update_key_select
+    use key_module, only: key_select, update_key_select, num_key_pressed, any_numkey_pressed
     implicit none(type, external)
     ! Game variables
     integer(c_int) :: found_word_counter
@@ -49,24 +49,29 @@ program BoggleGame
     real(c_float), parameter :: MARGIN_FRAC = 0.05
     real(c_float), parameter :: GAP_FRAC = 0.015
     real(c_double), parameter :: MESSAGE_DURATION = 1
-    integer(c_int) :: win_w, win_h, i, j, k, n_selected, frames_counter
+    integer(c_int) :: win_w, win_h, i, j, k, n_selected
     integer(c_int) :: margin_x, margin_y, gap_x, gap_y
     integer(c_int) :: x, y, tile_w, tile_h, last_tile
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
+    !Type num_key type
+    !type :: num_key_type
+    !  integer(c_int) :: k1 = KEY_ONE
+    !end type num_key_type
+
     ! Logo    ! Settings screen
     type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
     type(button_type) :: submit_settings_button
     ! Message toasts
     type(message_type) :: too_short_message, not_word_message, found_word_message, &
-                          duplicate_word_message, dict_error_message, &
+                          duplicate_word_message, &
                           tile_input_err_message, grid_input_err_message, &
                           too_long_message
 
     character(len=128) :: tile_input_err_msg_str, grid_row_input_err_msg_str, grid_col_input_err_msg_str
     ! Numeric keys IDs
     logical :: posint_num_key, num_key
-    integer :: tile_input_ios, grid_row_ios, grid_col_ios
+    !integer :: tile_input_ios, grid_row_ios, grid_col_ios
     ! Keyboard gameplay for the tiles
     type(key_select) :: key_sel_obj
     integer(c_int) :: key_sel_row, key_sel_col
@@ -141,17 +146,9 @@ program BoggleGame
             end if
         case (settings_screen)
             call set_exit_key(KEY_NULL)
-            posint_num_key = (is_key_pressed(KEY_ONE) .or. &
-                              is_key_pressed(KEY_TWO) .or. &
-                              is_key_pressed(KEY_THREE) .or. &
-                              is_key_pressed(KEY_FOUR) .or. &
-                              is_key_pressed(KEY_FIVE) .or. &
-                              is_key_pressed(KEY_SIX) .or. &
-                              is_key_pressed(KEY_SEVEN) .or. &
-                              is_key_pressed(KEY_EIGHT) .or. &
-                              is_key_pressed(KEY_NINE))
-
-            num_key = (posint_num_key .or. is_key_pressed(KEY_ZERO))
+            call num_key_pressed()
+            posint_num_key = any(any_numkey_pressed(1:9)) .or. any(any_numkey_pressed(11:19))
+            num_key = any(any_numkey_pressed)
 
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
             call init_button_interaction(submit_settings_button)
@@ -381,7 +378,7 @@ contains
                                  is_user_word_in_grid, already_found, grid_row, grid_col
         use char_module, only: to_upper
         use randgrid_module, only: generate_letter_grid
-        use nghbr_module, only: neighbour_lists, nghbr_map
+        use nghbr_module, only: neighbour_lists
         use tile_module, only: all_tiles
         implicit none(type, external)
 

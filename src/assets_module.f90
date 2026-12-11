@@ -58,7 +58,7 @@ contains
         ! Font
         codepoints = [(32 + i, i=0, 94)]
         c059_bold = load_font_from_memory(f_c_str(".ttf"), text_font(1), text_font_len, &
-                                          40, codepoints, size(codepoints))
+                                          128, codepoints, size(codepoints))
     end subroutine load_assets
 
     subroutine unload_assets()
