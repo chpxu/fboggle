@@ -83,8 +83,6 @@ program BoggleGame
     call set_target_fps(60)
 
     ! Initalise variables
-    key_sel_obj%row_key = -1
-    key_sel_obj%elapsed_time = 0.0
     key_sel_row = 0
     key_sel_col = 0
     !fboggle_logo = load_image(f_c_str("/fboggle2.svg"))
@@ -198,41 +196,13 @@ program BoggleGame
         case (gameplay_screen)
             call update_key_select(key_sel_obj, key_sel_row, key_sel_col, key_updated)
             !print *, key_sel_col, key_sel_row
-            if (key_sel_col > 0 .and. key_sel_row > 0) then
-                k = (key_sel_row - 1)*grid_col + key_sel_col
-                if (all_tiles(k)%order == 0 .and. all(all_tiles%order == 0)) then
-                    n_selected = 1
-                    all_tiles(k)%order = n_selected
-                    last_tile = k
-                    selected(1) = k
-                    ! Case 2: A previously selected cell, and if the next cell is nghbr
-                else if (all_tiles(k)%order == 0 .and. nghbr_map(last_tile, k)) then
-                    n_selected = n_selected + 1
-                    all_tiles(k)%order = n_selected
-                    last_tile = k
-                    ! Store new tile in order
-                    selected(n_selected) = k
-                    ! Last cell undone
-                else if (all_tiles(k)%order == last_tile) then
-                    selected(n_selected:) = 0
-                    n_selected = n_selected - 1
-                    all_tiles(k)%order = 0
-                    if (n_selected > 0) then
-                        last_tile = findloc(all_tiles%order, n_selected, dim=1)
-                    else
-                        last_tile = 0
-                        selected = 0
-                        all_tiles%order = 0
-                        n_selected = 0
-                        last_tile = 0
-                    end if
-                    ! Default: reset all to unselected
-                else
-                    selected = 0
-                    all_tiles%order = 0
-                    n_selected = 0
-                    last_tile = 0
+            if (key_updated) then
+                k = (key_sel_col - 1)*grid_row + key_sel_row
+                if (k >= 1 .and. k <= grid_row*grid_col) then
+                    all_tiles(k)%selected = .true.
+                    call tile_selection(k, nghbr_map, selected, n_selected, last_tile)
                 end if
+
             end if
             call set_exit_key(KEY_ESCAPE)
             if (is_key_pressed(KEY_S)) current_screen = settings_screen
@@ -262,40 +232,7 @@ program BoggleGame
             ! Tile behaviour
             do k = 1, grid_row*grid_col
                 if (.not. all_tiles(k)%selected) cycle
-                ! Case 1: first tile of sequence
-                if (all_tiles(k)%order == 0 .and. all(all_tiles%order == 0)) then
-                    n_selected = 1
-                    all_tiles(k)%order = n_selected
-                    last_tile = k
-                    selected(1) = k
-                    ! Case 2: A previously selected cell, and if the next cell is nghbr
-                else if (all_tiles(k)%order == 0 .and. nghbr_map(last_tile, k)) then
-                    n_selected = n_selected + 1
-                    all_tiles(k)%order = n_selected
-                    last_tile = k
-                    ! Store new tile in order
-                    selected(n_selected) = k
-                    ! Last cell undone
-                else if (all_tiles(k)%order == last_tile) then
-                    selected(n_selected:) = 0
-                    n_selected = n_selected - 1
-                    all_tiles(k)%order = 0
-                    if (n_selected > 0) then
-                        last_tile = findloc(all_tiles%order, n_selected, dim=1)
-                    else
-                        last_tile = 0
-                        selected = 0
-                        all_tiles%order = 0
-                        n_selected = 0
-                        last_tile = 0
-                    end if
-                    ! Default: reset all to unselected
-                else
-                    selected = 0
-                    all_tiles%order = 0
-                    n_selected = 0
-                    last_tile = 0
-                end if
+                call tile_selection(k, nghbr_map, selected, n_selected, last_tile)
             end do
             ! Required so string is not filled with junk
             user_word = ' '

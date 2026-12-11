@@ -33,10 +33,10 @@ module key_module
 
     ! TODO: this becomes a setting
     ! Keytimeoutnin seconds
-    real(c_float), parameter :: dbl_keypress_timeout = 55
+    real(c_float), parameter :: dbl_keypress_timeout = 1.0
     type :: key_select
-        integer(c_int) :: row_key
-        real(c_double) :: elapsed_time
+        integer(c_int) :: row_key = 0
+        real(c_double) :: elapsed_time = 0.0
     end type key_select
 
     ! NUMERIC KEYS
@@ -89,29 +89,29 @@ contains
         integer(c_int) :: key_pressed, idx
         logical :: is_down
         updated = .false.
-        target_col = -1
-        target_row = -1
+        target_col = 0
+        target_row = 0
         current_time = get_time()
-        if (key_obj%row_key >= 0 .and. current_time - key_obj%elapsed_time > dbl_keypress_timeout) &
-            key_obj%row_key = -1
+        if (key_obj%row_key > 0 .and. current_time - key_obj%elapsed_time > dbl_keypress_timeout) &
+            key_obj%row_key = 0
 
         call is_double_keypress(key_pressed, is_down)
         if (.not. is_down) return
-        idx = key_pressed - 1
+        idx = key_pressed
 
-        if (key_obj%row_key < 0) then
-            if (idx < grid_row) then
+        ! If it isnt positive int then key selection is reset
+        if (key_obj%row_key < 1) then
+            if (idx <= grid_row) then
                 key_obj%row_key = idx
                 key_obj%elapsed_time = current_time
             end if
         else
-            if (idx < grid_col) then
+            if (idx <= grid_col) then
                 target_row = key_obj%row_key
                 target_col = idx
-                key_obj%row_key = -1
                 updated = .true.
             end if
-            key_obj%row_key = -1
+            key_obj%row_key = 0
         end if
 
     end subroutine update_key_select

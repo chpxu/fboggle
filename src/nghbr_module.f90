@@ -19,7 +19,6 @@
 module nghbr_module
 
     use, intrinsic :: iso_c_binding, only: c_int, c_double
-    use tile_module, only: tile_type
     implicit none
     private
     public :: neighbour_lists, selected
@@ -29,6 +28,8 @@ module nghbr_module
     integer(c_int), allocatable :: selected(:)
 contains
     subroutine neighbour_lists(tiles, rows, columns)
+        use tile_module, only: tile_type
+
         implicit none
         type(tile_type), intent(in) :: tiles(:)
         integer(c_int), intent(in) :: rows, columns

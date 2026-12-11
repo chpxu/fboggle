@@ -60,9 +60,7 @@ See ./CONTRIBUTING.md.
 - [x] Support for multi-letter tiles such as `qu` like in the real game, but extended beyond just `qu`
 - [ ] Improved output, e.g. showing the path in the grid alongside the word
 - [ ] MPI/domain decomposition
-- [ ] Raylib game
-### MPI 
-Pure threading has its limitations, e.g. due to overhead creating and destroying threads, and the fact for really large grids it will simply take a very long time to go through and finish the recursive depth first search. The solution and next milestone is to advance this rDFS from pure threaded to a hybrid message-passing/threaded implementation, using domain decomposition on the grid of letters.
+- [x] Raylib game
 
-### Raylib 
-It will be possible and fun to turn this into a playable Boggle on desktop using [raylib-fortran](https://github.com/interkosmos/fortran-raylib) by @interkosmos, with full keyboard support. To do this will require minimum F2023 support and the latest compilers (I am already on gfortran 15 so this will be no issue). I plan to do this after MPI has been implemented to the rDFS.
+### MPI 
+Pure threading has its limitations, e.g. due to overhead creating and destroying threads, and the fact for really large grids it will simply take a very long time to go through and finish the recursive depth first search. The solution and next milestone is to advance this rDFS from pure threaded to a hybrid message-passing/threaded implementation, using domain decomposition on the grid of letters. 

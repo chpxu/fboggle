@@ -23,6 +23,7 @@ module tile_module
     use raylib
     use raylib_util
     use global_module, only: max_tile_size, MAX_WORD_LENGTH
+
     implicit none
 
     private :: draw_tile_text
@@ -127,5 +128,45 @@ contains
         word = trim(adjustl(to_lower(word)))
 
     end subroutine form_word_from_tiles
+    subroutine tile_selection(k, nghbr_map, selected, n_selected, last_tile)
+        implicit none(type, external)
+        integer, intent(in) :: k
+        integer(c_int), intent(inout) :: n_selected, last_tile, selected(:)
+        logical, intent(in) :: nghbr_map(:, :)
+        ! Case 1: first tile of sequence
+        if (all_tiles(k)%order == 0 .and. all(all_tiles%order == 0)) then
+            n_selected = 1
+            all_tiles(k)%order = n_selected
+            last_tile = k
+            selected(1) = k
+            ! Case 2: A previously selected cell, and if the next cell is nghbr
+        else if (all_tiles(k)%order == 0 .and. nghbr_map(last_tile, k) .and. last_tile > 0) then
+            n_selected = n_selected + 1
+            all_tiles(k)%order = n_selected
+            last_tile = k
+            ! Store new tile in order
+            selected(n_selected) = k
+            ! Last cell undone
+        else if (all_tiles(k)%order == last_tile) then
+            selected(n_selected:) = 0
+            n_selected = n_selected - 1
+            all_tiles(k)%order = 0
+            if (n_selected > 0) then
+                last_tile = findloc(all_tiles%order, n_selected, dim=1)
+            else
+                last_tile = 0
+                selected = 0
+                all_tiles%order = 0
+                n_selected = 0
+                last_tile = 0
+            end if
+            ! Default: reset all to unselected
+        else
+            selected = 0
+            all_tiles%order = 0
+            n_selected = 0
+            last_tile = 0
+        end if
 
+    end subroutine tile_selection
 end module tile_module
