@@ -54,6 +54,7 @@ program BoggleGame
     integer(c_int) :: x, y, tile_w, tile_h, last_tile
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
+    integer(c_int) :: cursor
     !Type num_key type
     !type :: num_key_type
     !  integer(c_int) :: k1 = KEY_ONE
@@ -61,7 +62,8 @@ program BoggleGame
 
     ! Logo    ! Settings screen
     type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
-    type(button_type) :: submit_settings_button
+    type(fb_button_type) :: submit_settings_button
+    type(colour_pair_type) :: submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours
     ! Message toasts
     type(message_type) :: too_short_message, not_word_message, found_word_message, &
                           duplicate_word_message, &
@@ -95,6 +97,7 @@ program BoggleGame
     grid_col = DEFAULT_GRID_COLS
     last_tile = 0
     max_tile_size = DEFAULT_MAX_LETTER_PER_TILE
+    cursor = MOUSE_CURSOR_DEFAULT
     ! Load into settings screen
     ! Allocate arrays for the game
     allocate (all_tiles(grid_row*grid_col))
@@ -126,9 +129,18 @@ program BoggleGame
     call create_input_box(0.5, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), 50.0, &
                           MAROON, LIGHTGRAY, 40, "COLUMNS", grid_col_input)
     ! Submit settings button
-    call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
-                       MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
-
+    !call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
+    !                  MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
+    !call submit_settings_button%layout()
+    submit_settings_colours%fg = MAROON
+    submit_settings_colours%bg = LIGHTGRAY
+    submit_settings_hover_colours%fg = BLUE
+    submit_settings_hover_colours%bg = LIGHTGRAY
+    submit_settings_sel_colours%fg = MAROON
+    submit_settings_sel_colours%bg = GOLD
+    call fb_create_button(0.65, 0.8, &
+                          submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours, &
+                          "Update Settings", 50, submit_settings_button)
         !! Game Window loop begins
     do while (.not. window_should_close())
         ! select case for screen state, use outside of drawing and inside drawing, per screen
@@ -149,7 +161,11 @@ program BoggleGame
             num_key = any(any_numkey_pressed)
 
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
-            call init_button_interaction(submit_settings_button)
+
+            cursor = MOUSE_CURSOR_DEFAULT
+            !call init_button_interaction(submit_settings_button)
+            call submit_settings_button%layout()
+            call submit_settings_button%update(cursor)
             call init_input_interaction(file_input)
             call init_input_interaction(grid_row_input, num_key)
             call init_input_interaction(grid_col_input, num_key)
@@ -277,8 +293,8 @@ program BoggleGame
             call draw_update_input(tile_input)
             call draw_update_input(grid_row_input)
             call draw_update_input(grid_col_input)
-            call draw_update_button(get_screen_width()*0.5, get_screen_height()*0.8, submit_settings_button)
-
+            !call draw_update_button(get_screen_width()*0.5, get_screen_height()*0.8, submit_settings_button)
+            call submit_settings_button%draw()
             call draw_text(f_c_str("Press 'Update Settings' to start a new game with your updated settings."), &
                            int(submit_settings_button%rect%x), &
                            int(submit_settings_button%rect%y + submit_settings_button%rect%height + 20), 20, RED)
