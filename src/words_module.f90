@@ -1,8 +1,6 @@
-! -----------------------------------------------------------------------------
-! $Id$
-! -----------------------------------------------------------------------------
-! words_module
-! -----------------------------------------------------------------------------
+!> -----------------------------------------------------------------------------
+!> words_module
+!> -----------------------------------------------------------------------------
 !!  NAME
 !!   words_module
 !!  PURPOSE
@@ -19,6 +17,19 @@ module words_module
     implicit none
     private
     public :: append_words_local, remove_duplicates, sort_found_words, shrink_words
+    public :: points_len3, points_len4, points_len5, points_len6, points_len7, points_len8
+    !> Points for words
+    enum, bind(c)
+        ! 3 or 4  letter words
+        enumerator :: points_len3 = 1
+        enumerator :: points_len4 = 1
+        enumerator :: points_len5 = 2
+        enumerator :: points_len6 = 3
+        enumerator :: points_len7 = 5
+        ! 8-letter or longer
+        enumerator :: points_len8 = 10
+    end enum
+
 contains
 
     ! -------------------------------------------------------------------
@@ -183,4 +194,49 @@ contains
         if (n > 0) tmp = words(1:n)
         call move_alloc(tmp, words)
     end subroutine shrink_words
+    !> -------------------------------------------------------------------
+    !> function assign_points
+    !> -------------------------------------------------------------------
+  !!  NAME
+  !!   assign_points
+  !!  USAGE
+  !!    assign_points(word) or assign_points([array of words])
+  !!  PURPOSE
+  !!    Given a word (sequence of tiles), calculate the number of points it should receive for the game
+  !!    Note, it would be easier and more performant to simply have a running total,
+  !!      however it will be useful to keep track of points per word, hence elemental
+  !!  INPUTS
+  !!    character, intent(in) :: word
+  !!  AUTHOR
+  !!   chpxu
+  !!  CREATION DATE
+  !!   22/12/2026
+  !!  MODIFICATION HISTORY
+
+    elemental function assign_points(word) result(points)
+        use global_module, only: MAX_WORD_LENGTH
+        implicit none
+
+        character(len=MAX_WORD_LENGTH), intent(in) :: word
+        ! Local variables
+        integer(idp) :: word_length, points
+
+        word_length = len_trim(word)
+        if (word_length < 3) then
+            points = 0
+        else if (word_length == 3) then
+            points = points_len3
+        else if (word_length == 4) then
+            points = points_len4
+        else if (word_length == 5) then
+            points = points_len5
+        else if (word_length == 6) then
+            points = points_len6
+        else if (word_length == 7) then
+            points = points_len7
+        else if (word_length >= 8) then
+            points = points_len8
+        end if
+
+    end function assign_points
 end module words_module

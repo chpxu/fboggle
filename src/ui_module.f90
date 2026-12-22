@@ -1,8 +1,6 @@
-! -----------------------------------------------------------------------------
-! $Id$
-! -----------------------------------------------------------------------------
-! ui_module
-! -----------------------------------------------------------------------------
+!| -----------------------------------------------------------------------------
+!> ui_module
+!> -----------------------------------------------------------------------------
 !!  NAME
 !!   ui_module
 !!  PURPOSE
@@ -14,18 +12,19 @@
 !!  CREATION DATE
 !!   06/12/2026
 !!  MODIFICATION HISTORY
+!|
 module ui_module
     use raylib
     use raylib_util
     use, intrinsic :: iso_c_binding, only: c_int, c_float
     implicit none
     private
-    public :: max_input_length, input_box_type
+    public :: max_input_length, input_box_type, counter_type
     public :: init_input_interaction, create_input_box, draw_update_input
     public :: button_type, init_button_interaction, create_button, draw_update_button
     integer(c_int), parameter :: max_input_length = 1024
 
-    ! An input box is a rect with hover state and character input
+    !> An input box is a rect with hover state and character input
     type :: input_box_type
         type(rectangle_type) :: rect
         character(len=max_input_length) :: string, prestr
@@ -43,6 +42,19 @@ module ui_module
         logical :: mouse_over, selected
         type(color_type) :: fg_colour, bg_colour, fg_hover_colour, bg_hover_colour, fg_sel_colour, bg_sel_colour
     end type button_type
+
+    !> UI element to keep track of a single counter variable (e.g. points)
+    type :: counter_type
+        !> rectangle which holds the _entire_ object
+        type(rectangle_type) :: rect
+        !> Name/label of the counter. Will be displayed in the game UI
+        character(len=max_input_length) :: label = "COUNTER"
+        !> Variable holding the value. Will be updated, so must be `intent(inout)` for all subroutines
+        integer(c_int) :: count = 0
+        !> Style variables
+        integer(c_int) :: fontsize = 40
+        type(color_type) :: fg_colour, bg_colour
+    end type counter_type
 contains
     subroutine init_input_interaction(input_box, key_filter)
         implicit none
@@ -241,5 +253,42 @@ contains
         end associate obj_prop
         end associate assoc_obj
     end subroutine draw_update_button
+    subroutine create_counter(x, y, fg, bg, text, fontsize, counter_obj)
+        implicit none
+        integer(c_int), intent(in) :: fontsize
+        real(c_float), intent(in) :: x, y
+        type(color_type), intent(in) :: fg, bg
+
+        character(len=*), intent(in) :: text
+        type(counter_type), intent(inout) :: counter_obj
+
+        counter_obj%rect%x = x
+        counter_obj%rect%y = y
+        counter_obj%label = text
+        counter_obj%fg_colour = fg
+        counter_obj%bg_colour = bg
+        counter_obj%fontsize = fontsize
+    end subroutine create_counter
+
+    subroutine draw_counter(x, y, counter_object)
+        implicit none
+        type(counter_type), intent(inout) :: counter_object
+        real(c_float), intent(in) :: x, y
+        ! Local variables
+
+        assoc_obj:associate (obj => counter_object)
+        obj_prop:associate (rect => obj%rect, bg => obj%bg_colour, fg => obj%fg_colour, str => obj%label)
+        rect%x = x
+        rect%y = y
+        rect%width = amax1(50.0, real(measure_text(f_c_str(str), int(obj%fontsize, c_int))))
+        rect%height = amax1(50.0_c_float, real(obj%fontsize + 10.0))
+        call draw_rectangle_rec(rect, bg)
+        call draw_text(f_c_str(trim(str)), &
+                       int(rect%x + 5.0, c_int), &
+                       int(rect%y + 8.0, c_int), obj%fontsize, fg)
+
+        end associate obj_prop
+        end associate assoc_obj
+    end subroutine draw_counter
 
 end module ui_module
