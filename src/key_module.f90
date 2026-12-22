@@ -100,7 +100,7 @@ contains
         idx = key_pressed
 
         ! If it isnt positive int then key selection is reset
-        if (key_obj%row_key < 1) then
+        if (key_obj%row_key == 0) then
             if (idx <= grid_row) then
                 key_obj%row_key = idx
                 key_obj%elapsed_time = current_time

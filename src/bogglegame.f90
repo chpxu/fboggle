@@ -194,16 +194,6 @@ program BoggleGame
                 call new_grid_reset_state(file_input%string, dict_err_msg)
             end if
         case (gameplay_screen)
-            call update_key_select(key_sel_obj, key_sel_row, key_sel_col, key_updated)
-            !print *, key_sel_col, key_sel_row
-            if (key_updated) then
-                k = (key_sel_col - 1)*grid_row + key_sel_row
-                if (k >= 1 .and. k <= grid_row*grid_col) then
-                    all_tiles(k)%selected = .true.
-                    call tile_selection(k, nghbr_map, selected, n_selected, last_tile)
-                end if
-
-            end if
             call set_exit_key(KEY_ESCAPE)
             if (is_key_pressed(KEY_S)) current_screen = settings_screen
             ! Margins and gaps scale with each dimension separately
@@ -234,6 +224,16 @@ program BoggleGame
                 if (.not. all_tiles(k)%selected) cycle
                 call tile_selection(k, nghbr_map, selected, n_selected, last_tile)
             end do
+            call update_key_select(key_sel_obj, key_sel_row, key_sel_col, key_updated)
+            if (key_updated) then
+                k = (key_sel_row - 1)*grid_col + key_sel_col
+                if (k >= 1 .and. k <= grid_row*grid_col) then
+                    all_tiles(k)%selected = .true.
+                    call tile_selection(k, nghbr_map, selected, n_selected, last_tile)
+                end if
+
+            end if
+
             ! Required so string is not filled with junk
             user_word = ' '
             if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then

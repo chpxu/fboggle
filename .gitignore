@@ -11,3 +11,4 @@ found.txt
 .pre-commit*
 result
 .cache
+output.txt
