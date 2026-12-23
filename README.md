@@ -1,13 +1,13 @@
 # ![fBoggle](./fboggle2.svg)
 
-A high-performance Fortran program and game with the aim to find every English word possible in a grid of $M \times N$ letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.
+A high-performance Fortran program and Raylib game with the aim to find every English word possible in a grid of \(M \times N\) letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.
 
 This project exposes 2 user-facing executables
 
 1. `fboggle` 
 2. `bogglegame`
 
-The first executable `fboggle` is simply a parallelised recursive depth-first search (rDFS). It will automatically find all words according to a dictionary This program is threaded using OpenMP, though unless you're doing extremely large grids ($N \sim O(10^{2})$) the performance impact will be minor.
+The first executable `fboggle` is simply a parallelised recursive depth-first search (rDFS). It will automatically find all words according to a dictionary This program is threaded using OpenMP, though unless you're doing extremely large grids (\(N \sim O(10^{2})\) ) the performance impact will be minor.
 
 To do the word search, a depth-first search is performed on the grid of letters. Each thread will start with an available tile and dynamically continue until every cell has been visited. Every possible combination is checked against a dictionary and if it is a match, the word is appended to a thread's copy of found words, and each thread keeps track of its own progress etc.
 
@@ -48,11 +48,11 @@ Running the game is as simple as `./bogglegame` in the directory where it exists
 
 To build docs, run 
 ```sh
-ford README.md
+ford --exclude src/default_module.f90  README.md
 ```
 ## Development
 
-See ./CONTRIBUTING.md.
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Roadmap
 
