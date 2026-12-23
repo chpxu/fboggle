@@ -82,7 +82,6 @@ in
               with pkgs;
               [
                 fortran-fpm
-                ford
                 fortls
                 raylib
                 cmake
@@ -93,6 +92,8 @@ in
               ++ [
                 cfg.debugger
                 selectGCC
+
+                config.treefmt.build.wrapper
               ]
               # We add a python environment
               ++ lib.optionals cfg.fprettify.enable [
@@ -141,6 +142,13 @@ in
                   ./build/fboggle
                 '';
                 help = "Run fboggle inside build directory.";
+              }
+              {
+                name = "doc";
+                command = ''
+                  echo "Due to Nix EROFS issues, ford does not directly work here. Switch to the Python environment `nix develop .#python` which calls FORD via uvx" 
+                '';
+                help = "Build project documentation with FORD";
               }
             ];
             env =

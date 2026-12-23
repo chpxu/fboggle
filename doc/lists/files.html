@@ -87,6 +87,27 @@
 			 <thead><tr><th>File</th><th>Description</th></tr></thead>
 			 <tbody>
 			   <tr>
+                 <td><a href='../sourcefile/assets_module.f90.html'>assets_module.f90</a></td>
+                 <td><p>NAME
+ assets_module
+PURPOSE
+ All subroutines for initialising static assets (e.g. fonts, images etc)
+  When loading in static images, run
+    $ xxd -i path/to/static/asset includes/goodfilename.h
+  Then create a C file including this header, and compile it with
+    $gcc -c goodfilename.c
+  to get a .o file. Add the .c file to src/CMakeLists.txt and compile project
+  Add the binding inside the module declaration and use as appropriate
+USES
+ iso_c_binding :: c_int, c_int8_t, c_null_ptr, c_char
+AUTHOR
+ chpxu
+CREATION DATE
+07/12/2026
+MODIFICATION HISTORY
+ 08/12/2026 chpxu: Add font loading</p></td>
+               </tr>
+			   <tr>
                  <td><a href='../sourcefile/boggle.f90.html'>boggle.f90</a></td>
                  <td></td>
                </tr>
@@ -107,7 +128,8 @@ AUTHOR
 CREATION DATE
 27/11/2026
 MODIFICATION HISTORY
- 02/12/2026 chpxu: proper declaration of variables</p></td>
+ 02/12/2026 chpxu: proper declaration of variables
+08/12/2026 chpxu: add clean_chars function</p></td>
                </tr>
 			   <tr>
                  <td><a href='../sourcefile/global_module.f90.html'>global_module.f90</a></td>
@@ -124,6 +146,23 @@ CREATION DATE
 MODIFICATION HISTORY
  02/12/2026 chpxu: proper declaration of variables
  04/12/2026 chpxu: temp declaration of max_tile_size</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../sourcefile/key_module.f90.html'>key_module.f90</a></td>
+                 <td><p>NAME
+ key_module
+PURPOSE
+  Holds variables and subroutines to process interaction to do with key presses
+  This module is only used in bogglegame.f90
+USES
+  tile_module :: all_tiles
+  nghbr_module :: selected
+ intrinsic :: iso_c_binding
+AUTHOR
+ chpxu
+CREATION DATE
+ 04/12/2026
+MODIFICATION HISTORY</p></td>
                </tr>
 			   <tr>
                  <td><a href='../sourcefile/message_module.f90.html'>message_module.f90</a></td>
@@ -214,17 +253,7 @@ MODIFICATION HISTORY</p></td>
                </tr>
 			   <tr>
                  <td><a href='../sourcefile/words_module.f90.html'>words_module.f90</a></td>
-                 <td><p>NAME
- words_module
-PURPOSE
- Subroutines to perform manipulation on word arrays
-USES
- global
-AUTHOR
- chpxu
-CREATION DATE
- 02/12/2026
-MODIFICATION HISTORY</p></td>
+                 <td></td>
                </tr>
 			 </tbody></table>
 			 

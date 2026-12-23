@@ -15,6 +15,7 @@
 !!  27/11/2026
 !!  MODIFICATION HISTORY
 !!   02/12/2026 chpxu: proper declaration of variables
+!!  08/12/2026 chpxu: add clean_chars function
 module char_module
     use global_module, only: idp
     implicit none
@@ -43,7 +44,7 @@ contains
   !!  MODIFICATION HISTORY
   !!   23/11/2026 chpxu: iso_fortran_env int64
   !!   02/12/2026 chpxu: move to char_module
-    pure integer(idp) function lower_bound(string, word_count, dictionary)
+    pure recursive integer(idp) function lower_bound(string, word_count, dictionary)
         implicit none
         character(len=*), intent(in) :: string
         character(len=*), intent(in) :: dictionary(:)

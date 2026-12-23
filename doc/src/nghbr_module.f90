@@ -19,23 +19,28 @@
 module nghbr_module
 
     use, intrinsic :: iso_c_binding, only: c_int, c_double
-    use tile_module, only: tile_type
     implicit none
     private
     public :: neighbour_lists, selected
-
+    ! A giant adjacency matrix
+    logical, allocatable, public :: nghbr_map(:, :)
     ! Keeps track of selected tiles and the order
     integer(c_int), allocatable :: selected(:)
 contains
-    subroutine neighbour_lists(tiles, rows, columns, nghbr_map)
+    subroutine neighbour_lists(tiles, rows, columns)
+        use tile_module, only: tile_type
+
         implicit none
         type(tile_type), intent(in) :: tiles(:)
         integer(c_int), intent(in) :: rows, columns
-        logical, intent(out) :: nghbr_map(size(tiles), size(tiles))
+
         ! Local variables
         integer(c_int) :: dr, dc, id_dr, id_dc, idx
         integer(c_int) :: i, j
 
+        ! Initialise nghbr_map adjacency matrix
+        if (allocated(nghbr_map)) deallocate (nghbr_map)
+        allocate (nghbr_map(size(tiles), size(tiles)))
         ! Initialise default
         nghbr_map = .false.
         do i = 1, rows

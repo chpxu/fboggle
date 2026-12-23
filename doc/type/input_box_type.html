@@ -91,7 +91,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title="<p>25.9% of total for derived types.</p>Including implementation: 7 statements, 25.9% of total for derived types.">7 statements</a>
+                 title="<p>15.7% of total for derived types.</p>Including implementation: 8 statements,  9.0% of total for derived types.">8 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -133,15 +133,21 @@
       </a>
       <div id="vars-0" class="collapse">
         <div class="list-group list-group-flush">
-            <a class="list-group-item" href="../type/input_box_type.html#variable-rect">rect</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-rect~2">rect</a>
             <a class="list-group-item" href="../type/input_box_type.html#variable-string">string</a>
             <a class="list-group-item" href="../type/input_box_type.html#variable-prestr">prestr</a>
             <a class="list-group-item" href="../type/input_box_type.html#variable-strlen">strlen</a>
             <a class="list-group-item" href="../type/input_box_type.html#variable-frames_counter">frames_counter</a>
-            <a class="list-group-item" href="../type/input_box_type.html#variable-fontsize">fontsize</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-fontsize~2">fontsize</a>
             <a class="list-group-item" href="../type/input_box_type.html#variable-mouse_over_input">mouse_over_input</a>
-            <a class="list-group-item" href="../type/input_box_type.html#variable-fg_colour~2">fg_colour</a>
-            <a class="list-group-item" href="../type/input_box_type.html#variable-bg_colour~2">bg_colour</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-fg_colour">fg_colour</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-bg_colour">bg_colour</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-scale_x~3">scale_x</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-scale_y~3">scale_y</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-scale_w~2">scale_w</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-scale_h~2">scale_h</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-min_width~2">min_width</a>
+            <a class="list-group-item" href="../type/input_box_type.html#variable-min_height~2">min_height</a>
         </div>
       </div>
     </div>
@@ -173,7 +179,7 @@
     <div class="col-md-9" id='text'>
       <h2 id="type-def-statement">
         type, public :: input_box_type</h2>
-    
+    <p>An input box is a rect with hover state and character input</p>
     <br>
 
     <section>
@@ -190,7 +196,7 @@
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-rect"></span>
+              <span class="anchor" id="variable-rect~2"></span>
               type(rectangle_type),
             </td>
               <td>public</td>
@@ -275,7 +281,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fontsize"></span>
+              <span class="anchor" id="variable-fontsize~2"></span>
               integer(kind=c_int),
             </td>
               <td>public</td>
@@ -309,7 +315,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fg_colour~2"></span>
+              <span class="anchor" id="variable-fg_colour"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -326,7 +332,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bg_colour~2"></span>
+              <span class="anchor" id="variable-bg_colour"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -335,6 +341,108 @@
             </td>
             <td>::</td>
             <td><strong>bg_colour</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_x~3"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_x</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_y~3"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_y</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_w~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_w</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_h~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_h</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-min_width~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_width</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-min_height~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_height</strong></td>
                 <td></td>
                 <td></td>
             <td>

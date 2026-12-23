@@ -91,7 +91,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 9.1% of total for modules and submodules.">62 statements</a>
+                 title=" 8.0% of total for modules and submodules.">93 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -126,7 +126,18 @@
       <h3>Contents</h3>
   
   
-  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#enums-0"
+         aria-expanded="false" aria-controls="enums-0">
+         <h4 class="card-header bg-primary text-white">Enumerations</h4>
+      </a>
+      <div id="enums-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/words_module.html#enum-__unnamed__"><em>unnamed</em></a>
+        </div>
+      </div>
+    </div>
+
   
   
   
@@ -165,83 +176,96 @@
     </div>
 
     <div class="col-md-9" id='text'>
-      <p>NAME
-  append_words_local
-USAGE
-  append_words_local(words, local_word_count, candidate)
-PURPOSE
-  Appends word 'candidate' to array 'words' and updates local_word_count.
-  This is called per-thread.
-INPUTS
+      <hr>
+<h2>words_module</h2>
+<p>NAME
+  words_module
+ PURPOSE
+  Subroutines to perform manipulation on word arrays
+ USES
+  global
+ AUTHOR
+  chpxu
+ CREATION DATE
+  02/12/2026
+ MODIFICATION HISTORY
+ NAME
+   append_words_local
+ USAGE
+   append_words_local(words, local_word_count, candidate)
+ PURPOSE
+   Appends word 'candidate' to array 'words' and updates local_word_count.
+   This is called per-thread.
+ INPUTS
+   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+       Array of words (thread private copy)
+   integer, intent(inout) :: local_word_count
+        Number of words (thread private copy)
+   character(len=<em>), intent(in) :: candidate
+       Word to add to array
+ USES
+   iso_fortran_env, idp =&gt; int64
+   global_module, only: MAX_WORD_LENGTH
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+  23/11/2026 chpxu: iso_fortran_env int64
+ NAME
+  sort_found_words
+ USAGE
+   sort_found_words(words, found_word_count)
+ PURPOSE
+  Sorts array of string alphabetically using binary search
+ INPUTS
+  character(len=</em>), intent(inout) :: words(:)
+     Array of words to sort alphabetically
+  integer, intent(in) :: found_word_count
+     Total number of words found (including duplicates)
+ USES
+  global_module, only: word_count - total found word count
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+ NAME
+  remove_duplicates
+ USAGE
+   remove_duplicates(words, word_count)
+ PURPOSE
+   Remove duplicate string entries from an array
+ INPUTS
+  character(len=<em>), intent(inout) :: words(:)
+     Array of words to dedupe
+  character(len=</em>), intent(inout) :: word_count
+     Number of (unique) words, which will be mutated from input
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+  23/11/2026 chpxu: Return if word_count is &lt;2
+ NAME
+  shrink_words
+ USAGE
+   shrink_words(words, n)
+ PURPOSE
+   Use move_alloc to reduce the size of an array.
+   This is needed because found_words, t_words are purposefully
+     overallocated to account for duplicates. However the final
+     word count is deduplicated so we can free memory like this
+ INPUTS
   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
-      Array of words (thread private copy)
-  integer, intent(inout) :: local_word_count
-       Number of words (thread private copy)
-  character(len=<em>), intent(in) :: candidate
-      Word to add to array
-USES
-  iso_fortran_env, idp =&gt; int64
-  global_module, only: MAX_WORD_LENGTH
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
- 23/11/2026 chpxu: iso_fortran_env int64
-NAME
- sort_found_words
-USAGE
-  sort_found_words(words, found_word_count)
-PURPOSE
- Sorts array of string alphabetically using binary search
-INPUTS
- character(len=</em>), intent(inout) :: words(:)
-    Array of words to sort alphabetically
- integer, intent(in) :: found_word_count
-    Total number of words found (including duplicates)
-USES
- global_module, only: word_count - total found word count
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
-NAME
- remove_duplicates
-USAGE
-  remove_duplicates(words, word_count)
-PURPOSE
-  Remove duplicate string entries from an array
-INPUTS
- character(len=<em>), intent(inout) :: words(:)
-    Array of words to dedupe
- character(len=</em>), intent(inout) :: word_count
-    Number of (unique) words, which will be mutated from input
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
- 23/11/2026 chpxu: Return if word_count is &lt;2
-NAME
- shrink_words
-USAGE
-  shrink_words(words, n)
-PURPOSE
-  Use move_alloc to reduce the size of an array.
-  This is needed because found_words, t_words are purposefully
-    overallocated to account for duplicates. However the final
-    word count is deduplicated so we can free memory like this
-INPUTS
- character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
-    - array to shrink
-  integer(idp), intent(in) :: n#
-    - size to shrink to
-AUTHOR
- chpxu
-CREATION DATE
- 05/12/2026
-MODIFICATION HISTORY</p>
+     - array to shrink
+   integer(idp), intent(in) :: n#
+     - size to shrink to
+ AUTHOR
+  chpxu
+ CREATION DATE
+  05/12/2026
+ MODIFICATION HISTORY</p>
 <br>          <div class="card mb-4">
       <h3 class="card-header card-title bg-light">Uses</h3>
       <div class="card-body">
@@ -260,6 +284,48 @@ MODIFICATION HISTORY</p>
 
 
 
+        <section>
+          <h2>Enumerations</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="enum-__unnamed__"></span><h3>enum, bind(c)</h3></div>
+    <div class="card-body">
+      <h4>Enumerators</h4>
+      <table class="table table-striped varlist">
+        <tbody>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len3</strong></td><td> = </td><td>1</td><td></td>
+            </tr>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len4</strong></td><td> = </td><td>1</td><td></td>
+            </tr>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len5</strong></td><td> = </td><td>2</td><td></td>
+            </tr>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len6</strong></td><td> = </td><td>3</td><td></td>
+            </tr>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len7</strong></td><td> = </td><td>5</td><td></td>
+            </tr>
+            <tr>
+              <td>enumerator</td><td>::</td>
+              <td><strong>points_len8</strong></td><td> = </td><td>10</td><td></td>
+            </tr>
+        </tbody>
+      </table>
+        <h4>Description</h4>
+        
+        <p>Points for words</p>
+    </div>
+  </div>
+
+        </section>
+        <br>
 
 
 
@@ -268,7 +334,7 @@ MODIFICATION HISTORY</p>
         <section>
           <h2>Subroutines</h2>
               <div class="card">
-    <div class="card-header codesum"><span class="anchor" id="proc-append_words_local"></span> <h3>public  subroutine <a href='../proc/append_words_local.html'>append_words_local</a>(words, local_word_count, candidate)  
+    <div class="card-header codesum"><span class="anchor" id="proc-append_words_local"></span> <h3>public recursive subroutine <a href='../proc/append_words_local.html'>append_words_local</a>(words, local_word_count, candidate)  
 </h3></div>
     <div class="card-body">
           
@@ -482,7 +548,7 @@ MODIFICATION HISTORY</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n~2"></span>
+              <span class="anchor" id="variable-n"></span>
               integer(kind=idp),
             </td>
 <td>intent(in)</td>

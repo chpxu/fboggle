@@ -91,7 +91,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title="11.0% of total for modules and submodules.">75 statements</a>
+                 title=" 5.5% of total for modules and submodules.">64 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -189,7 +189,7 @@
         <section>
           <h2>Subroutines</h2>
               <div class="card">
-    <div class="card-header codesum"><span class="anchor" id="proc-generate_letter_grid"></span> <h3>public  subroutine <a href='../proc/generate_letter_grid.html'>generate_letter_grid</a>(dimen, sizes, max_tile_size, tile_array)  
+    <div class="card-header codesum"><span class="anchor" id="proc-generate_letter_grid"></span> <h3>public  subroutine <a href='../proc/generate_letter_grid.html'>generate_letter_grid</a>(dimen, tile_array)  
 </h3></div>
     <div class="card-body">
           
@@ -208,7 +208,7 @@
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-dimen"></span>
+              <span class="anchor" id="variable-dimen~2"></span>
               integer(kind=idp),
             </td>
 <td>intent(in)</td>
@@ -223,45 +223,15 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-sizes"></span>
-              integer(kind=idp),
-            </td>
-<td>intent(in)</td>
-              <td></td>            <td>
-              
-            </td>
-            <td>::</td>
-            <td><strong>sizes</strong>(:)</td>
-            <td>
-
-            </td>
-        </tr>
-        <tr>
-            <td>
-              <span class="anchor" id="variable-max_tile_size~2"></span>
-              integer(kind=idp),
-            </td>
-<td>intent(in)</td>
-              <td></td>            <td>
-              
-            </td>
-            <td>::</td>
-            <td><strong>max_tile_size</strong></td>
-            <td>
-
-            </td>
-        </tr>
-        <tr>
-            <td>
-              <span class="anchor" id="variable-tile_array"></span>
-              character(len=max_tile_size),
+              <span class="anchor" id="variable-tile_array~2"></span>
+              character(len=:),
             </td>
 <td>intent(out),</td>
               <td></td>            <td>
               allocatable
             </td>
             <td>::</td>
-            <td><strong>tile_array</strong>(..)</td>
+            <td><strong>tile_array</strong>(:,:)</td>
             <td>
 
             </td>

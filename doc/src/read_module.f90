@@ -144,7 +144,7 @@ contains
         ! This param_unit is params.txt
         ! First number: grid_size, then letter grid
         open (newunit=param_unit, file=filename, status="old", action="read", iostat=param_stat)
-        if (param_stat /= 0) call abort
+        if (param_stat /= 0) stop 1
         read (param_unit, *, iostat=param_stat) grid_size
         if (grid_size <= 1) stop "Grid size cannot be 1 or smaller"
         if (allocated(letter_grid)) deallocate (letter_grid)

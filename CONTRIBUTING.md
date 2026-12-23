@@ -60,11 +60,9 @@ Every procedure should be well-documented, with modules and intents made explici
 
 Every `module` file should begin with the following comment block 
 ```fortran
-! -----------------------------------------------------------------------------
-! $Id$
-! -----------------------------------------------------------------------------
-! MODULENAME_module
-! -----------------------------------------------------------------------------
+!> -----------------------------------------------------------------------------
+!> MODULENAME_module
+!> -----------------------------------------------------------------------------
 !!  NAME
 !!   MODULENAME_module
 !!  PURPOSE
@@ -82,40 +80,50 @@ Every `module` file should begin with the following comment block
 Every procedure, e.g. `subroutine/function` should also have a similar looking block. This should go directly before the declaration. Template:
 
 ```fortran 
-    ! -------------------------------------------------------------------
-    ! subroutine/function procedure_name
-    ! -------------------------------------------------------------------
-  !!  NAME
-  !!   wo - finds words in a letter grid
-  !!  USAGE
-  !!    procedure_name(arguments)
-  !!  PURPOSE
-  !!     Uses a recursive depth-first search to find words.
-  !!     Given a starting letter, it extends it by one letter at a time
-  !!        via its neighbours
-  !!    It searches its neighbours, and compares current_word to the dictionary
-  !!    If the current string of letters cannot be matched to a substring in the
-  !!        dictionary, it terminates.
-  !!    Example: no words begin with 'qx', so the DFS immediately terminates on all branches
-  !!    Example: 'ca', many words begin with 'ca', e.g. 'can', 'cat', 'cant' etc, so the DFS
-  !!              continues
-  !!  INPUTS
-  !!  character(len=256), intent(in) :: row, column, depth - holds information
-  !!      about the current letter and how far the search has gone
-  !!  character(len=MAX_WORD_LENGTH), intent(inout) :: current_word
-  !!  logical, intent(inout) :: visited(:,:) - whether a cell has been visited
-  !!      the current search, as we cannot double back
-  !!  character(len=MAX_WORD_LENGTH), intent(inout) :: local_words(:)
-  !!    A thread's store of words it has found
-  !!  USES
-  !!    intrinsic, iso_fortran_env, idp => int64
-  !!    global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH
-  !!  AUTHOR
-  !!   chpxu
-  !!  CREATION DATE
-  !!   21/11/2026
-  !!  MODIFICATION HISTORY
-  !!   23/11/2026 chpxu: iso_fortran_env int64
+    !> -------------------------------------------------------------------
+    !> subroutine/function procedure_name
+    !> -------------------------------------------------------------------
+    !!  NAME
+    !!   wo - finds words in a letter grid
+    !!  USAGE
+    !!    procedure_name(arguments)
+    !!  PURPOSE
+    !!     Uses a recursive depth-first search to find words.
+    !!     Given a starting letter, it extends it by one letter at a time
+    !!        via its neighbours
+    !!    It searches its neighbours, and compares current_word to the dictionary
+    !!    If the current string of letters cannot be matched to a substring in the
+    !!        dictionary, it terminates.
+    !!    Example: no words begin with 'qx', so the DFS immediately terminates on all branches
+    !!    Example: 'ca', many words begin with 'ca', e.g. 'can', 'cat', 'cant' etc, so the DFS
+    !!              continues
+    !!  INPUTS
+    !!  character(len=256), intent(in) :: row, column, depth - holds information
+    !!      about the current letter and how far the search has gone
+    !!  character(len=MAX_WORD_LENGTH), intent(inout) :: current_word
+    !!  logical, intent(inout) :: visited(:,:) - whether a cell has been visited
+    !!      the current search, as we cannot double back
+    !!  character(len=MAX_WORD_LENGTH), intent(inout) :: local_words(:)
+    !!    A thread's store of words it has found
+    !!  USES
+    !!    intrinsic, iso_fortran_env, idp => int64
+    !!    global_module, only: dictionary, word_count, MAX_WORD_LENGTH, MIN_WORD_LENGTH
+    !!  AUTHOR
+    !!   chpxu
+    !!  CREATION DATE
+    !!   21/11/2026
+    !!  MODIFICATION HISTORY
+    !!   23/11/2026 chpxu: iso_fortran_env int64
 ```
 
+This project's documentation is built with [FORD](https://forddocs.readthedocs.io/en/stable/index.html). FORD can be run directly with `uvx`:
 
+```sh
+uvx ford --exclude src/default_module.f90  README.md
+```
+
+If using nix/NixOS, this command is automatically exposed in the `python` devshell; first run `nix develop .#python` in the project root. Then run the `doc` command which is an alias to this command.
+
+Currently, documentation and formatting is being migrated to use FORD.
+
+Note: `src/default_module.f90` is an auto-generated file, which is basically all UK English words for Scrabble, so it is excluded from documentation as it is useless. 

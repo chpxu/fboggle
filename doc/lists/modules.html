@@ -87,6 +87,11 @@
 			 <thead><tr><th>Module</th><th>Source File</th><th>Description</th></tr></thead>
 			 <tbody>
 			   <tr class="active">
+                 <td><a href='../module/assets_module.html'>assets_module</a></td>
+                 <td><a href='../sourcefile/assets_module.f90.html'>assets_module.f90</a></td>
+                 <td></td>
+               </tr>
+<!--active-->			   <tr class="">
                  <td><a href='../module/char_module.html'>char_module</a></td>
                  <td><a href='../sourcefile/char_module.f90.html'>char_module.f90</a></td>
                  <td><p>NAME
@@ -125,9 +130,14 @@ CREATION DATE
 MODIFICATION HISTORY
  02/12/2026 chpxu: move to char_module</p></td>
                </tr>
-<!--active-->			   <tr class="">
+<!---->			   <tr class="active">
                  <td><a href='../module/global_module.html'>global_module</a></td>
                  <td><a href='../sourcefile/global_module.f90.html'>global_module.f90</a></td>
+                 <td></td>
+               </tr>
+<!--active-->			   <tr class="">
+                 <td><a href='../module/key_module.html'>key_module</a></td>
+                 <td><a href='../sourcefile/key_module.f90.html'>key_module.f90</a></td>
                  <td></td>
                </tr>
 <!---->			   <tr class="active">
@@ -251,88 +261,112 @@ MODIFICATION HISTORY
 <!---->			   <tr class="active">
                  <td><a href='../module/ui_module.html'>ui_module</a></td>
                  <td><a href='../sourcefile/ui_module.f90.html'>ui_module.f90</a></td>
-                 <td></td>
+                 <td><p>NAME
+  ui_module
+ PURPOSE
+  variables and procedures for the generation of ui elements (buttons, user input etc) in bogglegame
+ All custom UI elements are prefixed with <code>fb_</code> to avoid clashes with fortran-raylib and raylib-gui
+   For code relating to the tiles, see <code>tile_module.f90</code>
+ USES
+  intrinsic :: iso_c_binding
+ AUTHOR
+  chpxu
+ CREATION DATE
+  06/12/2026
+ MODIFICATION HISTORY
+   22/12/2026 chpxu: OOP refactor</p><a href="../module/ui_module.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
                </tr>
 <!--active-->			   <tr class="">
                  <td><a href='../module/words_module.html'>words_module</a></td>
                  <td><a href='../sourcefile/words_module.f90.html'>words_module.f90</a></td>
                  <td><p>NAME
-  append_words_local
-USAGE
-  append_words_local(words, local_word_count, candidate)
-PURPOSE
-  Appends word 'candidate' to array 'words' and updates local_word_count.
-  This is called per-thread.
-INPUTS
+  words_module
+ PURPOSE
+  Subroutines to perform manipulation on word arrays
+ USES
+  global
+ AUTHOR
+  chpxu
+ CREATION DATE
+  02/12/2026
+ MODIFICATION HISTORY
+ NAME
+   append_words_local
+ USAGE
+   append_words_local(words, local_word_count, candidate)
+ PURPOSE
+   Appends word 'candidate' to array 'words' and updates local_word_count.
+   This is called per-thread.
+ INPUTS
+   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
+       Array of words (thread private copy)
+   integer, intent(inout) :: local_word_count
+        Number of words (thread private copy)
+   character(len=<em>), intent(in) :: candidate
+       Word to add to array
+ USES
+   iso_fortran_env, idp =&gt; int64
+   global_module, only: MAX_WORD_LENGTH
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+  23/11/2026 chpxu: iso_fortran_env int64
+ NAME
+  sort_found_words
+ USAGE
+   sort_found_words(words, found_word_count)
+ PURPOSE
+  Sorts array of string alphabetically using binary search
+ INPUTS
+  character(len=</em>), intent(inout) :: words(:)
+     Array of words to sort alphabetically
+  integer, intent(in) :: found_word_count
+     Total number of words found (including duplicates)
+ USES
+  global_module, only: word_count - total found word count
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+ NAME
+  remove_duplicates
+ USAGE
+   remove_duplicates(words, word_count)
+ PURPOSE
+   Remove duplicate string entries from an array
+ INPUTS
+  character(len=<em>), intent(inout) :: words(:)
+     Array of words to dedupe
+  character(len=</em>), intent(inout) :: word_count
+     Number of (unique) words, which will be mutated from input
+ AUTHOR
+  chpxu
+ CREATION DATE
+  22/11/2026
+ MODIFICATION HISTORY
+  23/11/2026 chpxu: Return if word_count is &lt;2
+ NAME
+  shrink_words
+ USAGE
+   shrink_words(words, n)
+ PURPOSE
+   Use move_alloc to reduce the size of an array.
+   This is needed because found_words, t_words are purposefully
+     overallocated to account for duplicates. However the final
+     word count is deduplicated so we can free memory like this
+ INPUTS
   character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
-      Array of words (thread private copy)
-  integer, intent(inout) :: local_word_count
-       Number of words (thread private copy)
-  character(len=<em>), intent(in) :: candidate
-      Word to add to array
-USES
-  iso_fortran_env, idp =&gt; int64
-  global_module, only: MAX_WORD_LENGTH
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
- 23/11/2026 chpxu: iso_fortran_env int64
-NAME
- sort_found_words
-USAGE
-  sort_found_words(words, found_word_count)
-PURPOSE
- Sorts array of string alphabetically using binary search
-INPUTS
- character(len=</em>), intent(inout) :: words(:)
-    Array of words to sort alphabetically
- integer, intent(in) :: found_word_count
-    Total number of words found (including duplicates)
-USES
- global_module, only: word_count - total found word count
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
-NAME
- remove_duplicates
-USAGE
-  remove_duplicates(words, word_count)
-PURPOSE
-  Remove duplicate string entries from an array
-INPUTS
- character(len=<em>), intent(inout) :: words(:)
-    Array of words to dedupe
- character(len=</em>), intent(inout) :: word_count
-    Number of (unique) words, which will be mutated from input
-AUTHOR
- chpxu
-CREATION DATE
- 22/11/2026
-MODIFICATION HISTORY
- 23/11/2026 chpxu: Return if word_count is &lt;2
-NAME
- shrink_words
-USAGE
-  shrink_words(words, n)
-PURPOSE
-  Use move_alloc to reduce the size of an array.
-  This is needed because found_words, t_words are purposefully
-    overallocated to account for duplicates. However the final
-    word count is deduplicated so we can free memory like this
-INPUTS
- character(len=MAX_WORD_LENGTH), allocatable, intent(inout) :: words(:)
-    - array to shrink
-  integer(idp), intent(in) :: n#
-    - size to shrink to
-AUTHOR
- chpxu
-CREATION DATE
- 05/12/2026
-MODIFICATION HISTORY</p></td>
+     - array to shrink
+   integer(idp), intent(in) :: n#
+     - size to shrink to
+ AUTHOR
+  chpxu
+ CREATION DATE
+  05/12/2026
+ MODIFICATION HISTORY</p><a href="../module/words_module.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
                </tr>
 <!---->			 </tbody></table>
              

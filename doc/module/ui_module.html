@@ -91,7 +91,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title="24.0% of total for modules and submodules.">164 statements</a>
+                 title="38.3% of total for modules and submodules.">446 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -152,8 +152,11 @@
       </a>
       <div id="types-0" class="collapse">
         <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/ui_module.html#type-colour_pair_type">colour_pair_type</a>
+            <a class="list-group-item" href="../module/ui_module.html#type-fb_button_type">fb_button_type</a>
             <a class="list-group-item" href="../module/ui_module.html#type-input_box_type">input_box_type</a>
             <a class="list-group-item" href="../module/ui_module.html#type-button_type">button_type</a>
+            <a class="list-group-item" href="../module/ui_module.html#type-counter_type">counter_type</a>
         </div>
       </div>
     </div>
@@ -166,6 +169,7 @@
       </a>
       <div id="subs-0" class="collapse">
         <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/ui_module.html#proc-fb_create_button">fb_create_button</a>
             <a class="list-group-item" href="../module/ui_module.html#proc-init_input_interaction">init_input_interaction</a>
             <a class="list-group-item" href="../module/ui_module.html#proc-create_input_box">create_input_box</a>
             <a class="list-group-item" href="../module/ui_module.html#proc-draw_update_input">draw_update_input</a>
@@ -190,7 +194,22 @@
     </div>
 
     <div class="col-md-9" id='text'>
-      
+      <hr>
+<h2>ui_module</h2>
+<p>NAME
+  ui_module
+ PURPOSE
+  variables and procedures for the generation of ui elements (buttons, user input etc) in bogglegame
+ All custom UI elements are prefixed with <code>fb_</code> to avoid clashes with fortran-raylib and raylib-gui
+   For code relating to the tiles, see <code>tile_module.f90</code>
+ USES
+  intrinsic :: iso_c_binding
+ AUTHOR
+  chpxu
+ CREATION DATE
+  06/12/2026
+ MODIFICATION HISTORY
+   22/12/2026 chpxu: OOP refactor</p>
 <br>          <div class="card mb-4">
       <h3 class="card-header card-title bg-light">Uses</h3>
       <div class="card-body">
@@ -198,8 +217,8 @@
             <li class="list-group-item">
               <ul class="list-inline">
                   <li class="list-inline-item">raylib_util</li>
-                  <li class="list-inline-item">raylib</li>
                   <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
+                  <li class="list-inline-item">raylib</li>
               </ul>
             </li>
         </ul>
@@ -252,10 +271,10 @@ parameter
           <h2>Derived Types</h2>
               <div class="card">
     <div class="card-header codesum">
-      <span class="anchor" id="type-input_box_type"></span>
+      <span class="anchor" id="type-colour_pair_type"></span>
       <h3>
         type, public&nbsp;::&nbsp;
-        <a href='../type/input_box_type.html'>input_box_type</a>
+        <a href='../type/colour_pair_type.html'>colour_pair_type</a>
         
       </h3>
     </div>
@@ -275,7 +294,337 @@ parameter
     <tbody>
         <tr>
             <td>
+              <span class="anchor" id="variable-fg"></span>
+              type(color_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fg</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bg"></span>
+              type(color_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bg</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-fb_button_type"></span>
+      <h3>
+        type, public, extends(../../fb_base_ui_element)&nbsp;::&nbsp;
+        <a href='../type/fb_button_type.html'>fb_button_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>Declares a button: it is an interactable UI element with hovered/selected state
+It has no user text input</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
               <span class="anchor" id="variable-rect"></span>
+              type(rectangle_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rect</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>The rectangle for the element</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-base_colours"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>base_colours</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fontsize"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fontsize</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>Font size</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hover_frames"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hover_frames</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>Number of frames hovered</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cursor"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cursor</strong></td>
+<td> =</td>
+                <td>MOUSE_CURSOR_DEFAULT</td>
+            <td>
+<p>Cursor to track</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hovered"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hovered</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>Hovered/selected state</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-selected~2"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>selected</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~3"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hover_colours"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hover_colours</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sel_colours"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sel_colours</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_x~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_x</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_y~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_y</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public, non_overridable ::
+  <strong><a href='../type/fb_base_ui_element.html#boundprocedure-update'>update</a></strong></td>
+                  <td><p><code>update</code> procedure, every UI element must be able to update its own state
+non_overridable: each extension of a UI element updates the same way, either through
+mouse interaction (e.g. buttons, or accessible text input), keyboard input etc</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/fb_button_type.html#boundprocedure-layout~3'>layout</a></strong> => fb_button_dimensions</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/fb_button_type.html#boundprocedure-handle_input~3'>handle_input</a></strong> => fb_button_click</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/fb_button_type.html#boundprocedure-draw~3'>draw</a></strong> => fb_button_draw</td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-input_box_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/input_box_type.html'>input_box_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>An input box is a rect with hover state and character input</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rect~2"></span>
               type(rectangle_type),
             </td>
               <td>public</td>
@@ -360,7 +709,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fontsize"></span>
+              <span class="anchor" id="variable-fontsize~2"></span>
               integer(kind=c_int),
             </td>
               <td>public</td>
@@ -394,7 +743,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fg_colour~2"></span>
+              <span class="anchor" id="variable-fg_colour"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -411,7 +760,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bg_colour~2"></span>
+              <span class="anchor" id="variable-bg_colour"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -420,6 +769,108 @@ parameter
             </td>
             <td>::</td>
             <td><strong>bg_colour</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_x~3"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_x</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_y~3"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_y</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_w~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_w</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_h~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_h</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-min_width~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_width</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-min_height~2"></span>
+              real(kind=c_float),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_height</strong></td>
                 <td></td>
                 <td></td>
             <td>
@@ -460,7 +911,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-rect~2"></span>
+              <span class="anchor" id="variable-rect~3"></span>
               type(rectangle_type),
             </td>
               <td>public</td>
@@ -477,7 +928,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-text~2"></span>
+              <span class="anchor" id="variable-text~4"></span>
               character(len=max_input_length),
             </td>
               <td>public</td>
@@ -528,7 +979,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fontsize~2"></span>
+              <span class="anchor" id="variable-fontsize~3"></span>
               integer(kind=c_int),
             </td>
               <td>public</td>
@@ -579,7 +1030,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fg_colour~3"></span>
+              <span class="anchor" id="variable-fg_colour~2"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -596,7 +1047,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bg_colour~3"></span>
+              <span class="anchor" id="variable-bg_colour~2"></span>
               type(color_type),
             </td>
               <td>public</td>
@@ -688,6 +1139,140 @@ parameter
     </div>
   </div>
 
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-counter_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/counter_type.html'>counter_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>UI element to keep track of a single counter variable (e.g. points)</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rect~4"></span>
+              type(rectangle_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rect</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>rectangle which holds the <em>entire</em> object</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-label~2"></span>
+              character(len=max_input_length),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>label</strong></td>
+<td> =</td>
+                <td>&#34;COUNTER&#34;</td>
+            <td>
+<p>Name/label of the counter. Will be displayed in the game UI</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-count~2"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>count</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Variable holding the value. Will be updated, so must be <code>intent(inout)</code> for all subroutines</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fontsize~4"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fontsize</strong></td>
+<td> =</td>
+                <td>40</td>
+            <td>
+<p>Style variables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fg_colour~3"></span>
+              type(color_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fg_colour</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bg_colour~3"></span>
+              type(color_type),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bg_colour</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
         </section>
         <br>
 
@@ -695,7 +1280,152 @@ parameter
         <section>
           <h2>Subroutines</h2>
               <div class="card">
-    <div class="card-header codesum"><span class="anchor" id="proc-init_input_interaction"></span> <h3>public  subroutine <a href='../proc/init_input_interaction.html'>init_input_interaction</a>(input_box)  
+    <div class="card-header codesum"><span class="anchor" id="proc-fb_create_button"></span> <h3>public  subroutine <a href='../proc/fb_create_button.html'>fb_create_button</a>(scale_x, scale_y, colours, hover_colours, selected_colours, text, fontsize, button_object)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_x~6"></span>
+              real(kind=c_float),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_x</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scale_y~6"></span>
+              real(kind=c_float),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scale_y</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-colours~4"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>colours</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hover_colours~2"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hover_colours</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-selected_colours"></span>
+              type(<a href='../type/colour_pair_type.html'>colour_pair_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>selected_colours</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~8"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fontsize~10"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fontsize</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-button_object"></span>
+              type(<a href='../type/fb_button_type.html'>fb_button_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>button_object</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-init_input_interaction"></span> <h3>public  subroutine <a href='../proc/init_input_interaction.html'>init_input_interaction</a>(input_box, key_filter)  
 </h3></div>
     <div class="card-body">
           
@@ -727,6 +1457,21 @@ parameter
 
             </td>
         </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key_filter"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key_filter</strong></td>
+            <td>
+
+            </td>
+        </tr>
     </tbody>
   </table>
 
@@ -735,7 +1480,7 @@ parameter
   </div>
 
               <div class="card">
-    <div class="card-header codesum"><span class="anchor" id="proc-create_input_box"></span> <h3>public  subroutine <a href='../proc/create_input_box.html'>create_input_box</a>(x, y, w, h, fg, bg, fontsize, prestr, input_box_object)  
+    <div class="card-header codesum"><span class="anchor" id="proc-create_input_box"></span> <h3>public  subroutine <a href='../proc/create_input_box.html'>create_input_box</a>(scale_x, scale_y, scale_w, scale_h, min_w, min_h, fg, bg, fontsize, prestr, input_box_object)  
 </h3></div>
     <div class="card-body">
           
@@ -754,7 +1499,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-x~3"></span>
+              <span class="anchor" id="variable-scale_x~7"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -762,14 +1507,14 @@ parameter
               
             </td>
             <td>::</td>
-            <td><strong>x</strong></td>
+            <td><strong>scale_x</strong></td>
             <td>
 
             </td>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-y~3"></span>
+              <span class="anchor" id="variable-scale_y~7"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -777,14 +1522,14 @@ parameter
               
             </td>
             <td>::</td>
-            <td><strong>y</strong></td>
+            <td><strong>scale_y</strong></td>
             <td>
 
             </td>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-w"></span>
+              <span class="anchor" id="variable-scale_w~5"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -792,14 +1537,14 @@ parameter
               
             </td>
             <td>::</td>
-            <td><strong>w</strong></td>
+            <td><strong>scale_w</strong></td>
             <td>
 
             </td>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-h"></span>
+              <span class="anchor" id="variable-scale_h~5"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -807,14 +1552,44 @@ parameter
               
             </td>
             <td>::</td>
-            <td><strong>h</strong></td>
+            <td><strong>scale_h</strong></td>
             <td>
 
             </td>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fg"></span>
+              <span class="anchor" id="variable-min_w~3"></span>
+              real(kind=c_float),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_w</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-min_h~3"></span>
+              real(kind=c_float),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>min_h</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fg~2"></span>
               type(color_type),
             </td>
 <td>intent(in)</td>
@@ -829,7 +1604,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bg"></span>
+              <span class="anchor" id="variable-bg~2"></span>
               type(color_type),
             </td>
 <td>intent(in)</td>
@@ -844,7 +1619,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fontsize~3"></span>
+              <span class="anchor" id="variable-fontsize~11"></span>
               integer(kind=c_int),
             </td>
 <td>intent(in)</td>
@@ -874,7 +1649,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-input_box_object"></span>
+              <span class="anchor" id="variable-input_box_object~2"></span>
               type(<a href='../type/input_box_type.html'>input_box_type</a>),
             </td>
 <td>intent(inout)</td>
@@ -914,7 +1689,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-input_box_object~2"></span>
+              <span class="anchor" id="variable-input_box_object~3"></span>
               type(<a href='../type/input_box_type.html'>input_box_type</a>),
             </td>
 <td>intent(inout)</td>
@@ -954,7 +1729,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-x~4"></span>
+              <span class="anchor" id="variable-x~2"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -969,7 +1744,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-y~4"></span>
+              <span class="anchor" id="variable-y~2"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -984,7 +1759,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fg~2"></span>
+              <span class="anchor" id="variable-fg~3"></span>
               type(color_type),
             </td>
 <td>intent(in)</td>
@@ -999,7 +1774,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bg~2"></span>
+              <span class="anchor" id="variable-bg~3"></span>
               type(color_type),
             </td>
 <td>intent(in)</td>
@@ -1074,7 +1849,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-text~3"></span>
+              <span class="anchor" id="variable-text~9"></span>
               character(len=*),
             </td>
 <td>intent(in)</td>
@@ -1089,7 +1864,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fontsize~4"></span>
+              <span class="anchor" id="variable-fontsize~12"></span>
               integer(kind=c_int),
             </td>
 <td>intent(in)</td>
@@ -1104,7 +1879,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-button_object"></span>
+              <span class="anchor" id="variable-button_object~2"></span>
               type(<a href='../type/button_type.html'>button_type</a>),
             </td>
 <td>intent(inout)</td>
@@ -1184,7 +1959,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-x~5"></span>
+              <span class="anchor" id="variable-x~3"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -1199,7 +1974,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-y~5"></span>
+              <span class="anchor" id="variable-y~3"></span>
               real(kind=c_float),
             </td>
 <td>intent(in)</td>
@@ -1214,7 +1989,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-button_object~2"></span>
+              <span class="anchor" id="variable-button_object~3"></span>
               type(<a href='../type/button_type.html'>button_type</a>),
             </td>
 <td>intent(inout)</td>

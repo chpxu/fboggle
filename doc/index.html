@@ -88,9 +88,9 @@
       <div class="row" id='text'>
         <div class=col-md-12>
           <h1>fortran-boggle</h1>
-          <h1>fBoggle</h1>
-<p>A high-performance Fortran program and game with the aim to find every English word possible in a grid of $N \times N$ letters. This project is not affiliated with the original game, nor Netflix games. </p>
-<p>This project will compile 2 user-facing executables</p>
+          <h1><img alt="fBoggle" src="./fboggle2.svg"></h1>
+<p>A high-performance Fortran program and game with the aim to find every English word possible in a grid of $M \times N$ letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.</p>
+<p>This project exposes 2 user-facing executables</p>
 <ol>
 <li><code>fboggle</code> </li>
 <li><code>bogglegame</code></li>
@@ -122,6 +122,11 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 - <code>words_alpha.txt</code> is from <a href="https://github.com/dwyl/english-words/blob/master/words_alpha.txt">dwyl/english-words</a>
 - <code>twl06.txt, sowpods.txt</code> is taken from <a href="https://github.com/kamilmielnik/scrabble-dictionaries/tree/master">kamilmielnik/scrabble-dictionaries</a></p>
 <p>Running the game is as simple as <code>./bogglegame</code> in the directory where it exists.</p>
+<h2>Docs</h2>
+<p>To build docs, run </p>
+<div class="codehilite"><pre><span></span><code>ford<span class="w"> </span>README.md
+</code></pre></div>
+
 <h2>Development</h2>
 <p>See ./CONTRIBUTING.md.</p>
 <h2>Roadmap</h2>
@@ -130,12 +135,10 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 <li>[x] Support for multi-letter tiles such as <code>qu</code> like in the real game, but extended beyond just <code>qu</code></li>
 <li>[ ] Improved output, e.g. showing the path in the grid alongside the word</li>
 <li>[ ] MPI/domain decomposition</li>
-<li>[ ] Raylib game</li>
+<li>[x] Raylib game</li>
 </ul>
 <h3>MPI</h3>
-<p>Pure threading has its limitations, e.g. due to overhead creating and destroying threads, and the fact for really large grids it will simply take a very long time to go through and finish the recursive depth first search. The solution and next milestone is to advance this rDFS from pure threaded to a hybrid message-passing/threaded implementation, using domain decomposition on the grid of letters.</p>
-<h3>Raylib</h3>
-<p>It will be possible and fun to turn this into a playable Boggle on desktop using <a href="https://github.com/interkosmos/fortran-raylib">raylib-fortran</a> by @interkosmos, with full keyboard support. To do this will require minimum F2023 support and the latest compilers (I am already on gfortran 15 so this will be no issue). I plan to do this after MPI has been implemented to the rDFS.</p>
+<p>Pure threading has its limitations, e.g. due to overhead creating and destroying threads, and the fact for really large grids it will simply take a very long time to go through and finish the recursive depth first search. The solution and next milestone is to advance this rDFS from pure threaded to a hybrid message-passing/threaded implementation, using domain decomposition on the grid of letters. </p>
         </div>
       </div>
         <div class="row">
@@ -143,7 +146,7 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
           <div class="col-xs-6 col-sm-3">
             <div>
               <h3>Source Files</h3>
-              <ul><li><a href='sourcefile/boggle.f90.html'>boggle.f90</a></li><li><a href='sourcefile/bogglegame.f90.html'>bogglegame.f90</a></li><li><a href='sourcefile/char_module.f90.html'>char_module.f90</a></li><li><a href='sourcefile/global_module.f90.html'>global_module.f90</a></li></ul>
+              <ul><li><a href='sourcefile/assets_module.f90.html'>assets_module.f90</a></li><li><a href='sourcefile/boggle.f90.html'>boggle.f90</a></li><li><a href='sourcefile/bogglegame.f90.html'>bogglegame.f90</a></li><li><a href='sourcefile/char_module.f90.html'>char_module.f90</a></li></ul>
             </div>
             <div>
               <ul>
@@ -154,7 +157,7 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
           <div class="col-xs-6 col-sm-3">
             <div>
               <h3>Modules</h3>
-              <ul><li><a href='module/char_module.html'>char_module</a></li><li><a href='module/global_module.html'>global_module</a></li><li><a href='module/message_module.html'>message_module</a></li><li><a href='module/nghbr_module.html'>nghbr_module</a></li></ul>
+              <ul><li><a href='module/assets_module.html'>assets_module</a></li><li><a href='module/char_module.html'>char_module</a></li><li><a href='module/global_module.html'>global_module</a></li><li><a href='module/key_module.html'>key_module</a></li></ul>
             </div>
             <div>
               <ul>
@@ -176,7 +179,7 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
           <div class="col-xs-6 col-sm-3">
             <div>
               <h3>Derived Types</h3>
-              <ul><li><a href='type/button_type.html'>button_type</a></li><li><a href='type/input_box_type.html'>input_box_type</a></li><li><a href='type/message_type.html'>message_type</a></li><li><a href='type/tile_type.html'>tile_type</a></li></ul>
+              <ul><li><a href='type/button_type.html'>button_type</a></li><li><a href='type/colour_pair_type.html'>colour_pair_type</a></li><li><a href='type/counter_type.html'>counter_type</a></li><li><a href='type/fb_button_type.html'>fb_button_type</a></li></ul>
             </div>
             <div>
               <ul>

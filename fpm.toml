@@ -23,7 +23,8 @@ source-form = "free"
 
 [extra.ford]
 project = "fortran-boggle"
-
+# On NixOS, there is permissions denied errpr
+# search = false
 # TOML allows comments, which is handy
 summary = """
 Implementation of the popular word game Boggle in Modern Fortran 2018+ using raylib.

@@ -91,7 +91,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title="12.6% of total for modules and submodules.">86 statements</a>
+                 title="11.3% of total for modules and submodules.">131 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -168,6 +168,7 @@
             <a class="list-group-item" href="../module/tile_module.html#proc-draw_tile">draw_tile</a>
             <a class="list-group-item" href="../module/tile_module.html#proc-cursor_over_tile">cursor_over_tile</a>
             <a class="list-group-item" href="../module/tile_module.html#proc-form_word_from_tiles">form_word_from_tiles</a>
+            <a class="list-group-item" href="../module/tile_module.html#proc-tile_selection">tile_selection</a>
         </div>
       </div>
     </div>
@@ -194,9 +195,9 @@
             <li class="list-group-item">
               <ul class="list-inline">
                   <li class="list-inline-item">raylib_util</li>
-                  <li class="list-inline-item">raylib</li>
                   <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
                   <li class="list-inline-item"><a href='global_module.html'>global_module</a></li>
+                  <li class="list-inline-item">raylib</li>
               </ul>
             </li>
         </ul>
@@ -273,11 +274,11 @@
         <tr>
             <td>
               <span class="anchor" id="variable-letters"></span>
-              character(len=max_tile_size),
+              character(len=:),
             </td>
-              <td>public</td>
+              <td>public,</td>
             <td>
-              
+              allocatable
             </td>
             <td>::</td>
             <td><strong>letters</strong></td>
@@ -289,7 +290,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-x"></span>
+              <span class="anchor" id="variable-x~5"></span>
               integer(kind=c_int),
             </td>
               <td>public</td>
@@ -306,7 +307,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-y"></span>
+              <span class="anchor" id="variable-y~5"></span>
               integer(kind=c_int),
             </td>
               <td>public</td>
@@ -357,7 +358,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-hovered"></span>
+              <span class="anchor" id="variable-hovered~2"></span>
               logical,
             </td>
               <td>public</td>
@@ -374,7 +375,7 @@
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-selected"></span>
+              <span class="anchor" id="variable-selected~4"></span>
               logical,
             </td>
               <td>public</td>
@@ -441,7 +442,7 @@
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-tile~2"></span>
+              <span class="anchor" id="variable-tile"></span>
               type(<a href='../type/tile_type.html'>tile_type</a>),
             </td>
 <td>intent(inout)</td>
@@ -511,7 +512,7 @@
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-tile~3"></span>
+              <span class="anchor" id="variable-tile~2"></span>
               type(<a href='../type/tile_type.html'>tile_type</a>),
             </td>
 <td>intent(inout)</td>
@@ -575,6 +576,106 @@
             </td>
             <td>::</td>
             <td><strong>word</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-tile_selection"></span> <h3>public  subroutine <a href='../proc/tile_selection.html'>tile_selection</a>(k, nghbr_map, selected, n_selected, last_tile)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-k"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>k</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nghbr_map~2"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nghbr_map</strong>(:,:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-selected~5"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>selected</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n_selected"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n_selected</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last_tile"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>last_tile</strong></td>
             <td>
 
             </td>
