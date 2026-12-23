@@ -89,13 +89,13 @@
         <div class=col-md-12>
           <h1>fortran-boggle</h1>
           <h1><img alt="fBoggle" src="./fboggle2.svg"></h1>
-<p>A high-performance Fortran program and game with the aim to find every English word possible in a grid of $M \times N$ letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.</p>
+<p>A high-performance Fortran program and Raylib game with the aim to find every English word possible in a grid of <script type="math/tex">M \times N</script> letters. This project is not affiliated with the original game, Fortran or its community, nor Netflix games. This logo was scrapped together in Inkscape in about 5 minutes.</p>
 <p>This project exposes 2 user-facing executables</p>
 <ol>
 <li><code>fboggle</code> </li>
 <li><code>bogglegame</code></li>
 </ol>
-<p>The first executable <code>fboggle</code> is simply a parallelised recursive depth-first search (rDFS). It will automatically find all words according to a dictionary This program is threaded using OpenMP, though unless you're doing extremely large grids ($N \sim O(10^{2})$) the performance impact will be minor.</p>
+<p>The first executable <code>fboggle</code> is simply a parallelised recursive depth-first search (rDFS). It will automatically find all words according to a dictionary This program is threaded using OpenMP, though unless you're doing extremely large grids (<script type="math/tex">N \sim O(10^{2})</script> ) the performance impact will be minor.</p>
 <p>To do the word search, a depth-first search is performed on the grid of letters. Each thread will start with an available tile and dynamically continue until every cell has been visited. Every possible combination is checked against a dictionary and if it is a match, the word is appended to a thread's copy of found words, and each thread keeps track of its own progress etc.</p>
 <p>At the end, the final array of words is merged from all threads, and then the array is sorted alphabetically and deduped, the output is written into a file <code>found.txt</code>.</p>
 <p>The second executable, <code>bogglegame</code> is a game application of Boggle written using <a href="https://www.raylib.com/"><code>raylib</code></a>. The use of Fortran is made possible by the awesome <a href="https://github.com/interkosmos/fortran-raylib">fortran-raylib</a> project by <a href="https://github.com/interkosmos">@interkosmos</a>. It will have complete mouse-only, keyboard-only and hybrid support soon.</p>
@@ -124,11 +124,11 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 <p>Running the game is as simple as <code>./bogglegame</code> in the directory where it exists.</p>
 <h2>Docs</h2>
 <p>To build docs, run </p>
-<div class="codehilite"><pre><span></span><code>ford<span class="w"> </span>README.md
+<div class="codehilite"><pre><span></span><code>ford<span class="w"> </span>--exclude<span class="w"> </span>src/default_module.f90<span class="w">  </span>README.md
 </code></pre></div>
 
 <h2>Development</h2>
-<p>See ./CONTRIBUTING.md.</p>
+<p>See <a href="./CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 <h2>Roadmap</h2>
 <ul>
 <li>[ ] Comprehensive examples and stress tests/benchmarks</li>
