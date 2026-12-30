@@ -56,13 +56,8 @@ program BoggleGame
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
     integer(c_int) :: cursor
-    !Type num_key type
-    !type :: num_key_type
-    !  integer(c_int) :: k1 = KEY_ONE
-    !end type num_key_type
 
     ! Logo    ! Settings screen
-    !type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
     type(fb_input_box) :: fb_dictionary_input
     type(fb_digits_input_box) :: fb_tile_input, fb_grid_row_input, fb_grid_col_input
     type(fb_button_type) :: submit_settings_button
@@ -119,7 +114,7 @@ program BoggleGame
     submit_settings_sel_colours%fg = MAROON
     submit_settings_sel_colours%bg = GOLD
     ! Load settings objects in the background
-    call fb_init_input_box(0.2, 0.2, 0.2, 0.05, fb_measure_width_with_text("DICTIONART PATH", default_fontsize), &
+    call fb_init_input_box(0.2, 0.2, 0.2, 0.05, fb_measure_width_with_text("DICTIONARY PATH", default_fontsize), &
              default_fontsize + 10.0, submit_settings_colours, default_fontsize, "DICTIONARY PATH", fb_dictionary_input)
 
     ! Letter per tile input
@@ -157,17 +152,12 @@ program BoggleGame
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
 
             call fb_dictionary_input%layout()
-            call fb_dictionary_input%update(cursor)
 
             call fb_tile_input%layout()
-            call fb_tile_input%update(cursor)
             call fb_grid_row_input%layout()
-            call fb_grid_row_input%update(cursor)
             call fb_grid_col_input%layout()
-            call fb_grid_col_input%update(cursor)
             ! Update settings -> new dictionary and grid
             call submit_settings_button%layout()
-            call submit_settings_button%update(cursor)
 
             if (submit_settings_button%selected) then
                 ! TODO: can I simplifiy this?
@@ -278,16 +268,18 @@ program BoggleGame
                               get_screen_width()/2 - logo_texture%width/2, &
                               get_screen_height()/2 - logo_texture%height/2, WHITE)
         case (settings_screen)
-            call fb_dictionary_input%layout()
             call fb_dictionary_input%draw()
+            call fb_dictionary_input%update(cursor)
 
-            call fb_tile_input%layout()
             call fb_tile_input%draw()
-            call fb_grid_row_input%layout()
+            call fb_tile_input%update(cursor)
             call fb_grid_row_input%draw()
-            call fb_grid_col_input%layout()
+            call fb_grid_row_input%update(cursor)
             call fb_grid_col_input%draw()
+            call fb_grid_col_input%update(cursor)
+
             call submit_settings_button%draw()
+            call submit_settings_button%update(cursor)
             call draw_text(f_c_str("Press 'Update Settings' to start a new game with your updated settings."), &
                            int(submit_settings_button%rect%x), &
                        int(submit_settings_button%rect%y + submit_settings_button%rect%height + 20), hint_fontsize, RED)
