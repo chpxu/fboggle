@@ -63,7 +63,7 @@ program BoggleGame
 
     ! Logo    ! Settings screen
     type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
-    type(fb_input_box) :: fb_file_input
+    type(fb_input_box) :: fb_dictionary_input
     type(fb_digits_input_box) :: fb_tile_input, fb_grid_row_input, fb_grid_col_input
     type(fb_button_type) :: submit_settings_button
     type(colour_pair_type) :: submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours
@@ -120,11 +120,13 @@ program BoggleGame
     submit_settings_sel_colours%fg = MAROON
     submit_settings_sel_colours%bg = GOLD
     ! Load settings objects in the background
-    call create_input_box(0.2, 0.2, 0.2, 0.05, real(measure_text(f_c_str("DICTIONARY PATH"), 40), c_float), 50.0, &
-                          MAROON, LIGHTGRAY, 40, "DICTIONARY PATH", file_input)
+    !call create_input_box(0.2, 0.2, 0.2, 0.05, real(measure_text(f_c_str("DICTIONARY PATH"), 40), c_float), 50.0, &
+    !                     MAROON, LIGHTGRAY, 40, "DICTIONARY PATH", file_input)
     ! call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
     !                       amax1(600.0, real(get_screen_width()/5)), 50.0_c_float, 0.1,&
     !                       MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
+    call fb_init_input_box(0.2, 0.2, 0.2, 0.05, fb_measure_width_with_text("DICTIONART PATH", default_fontsize), &
+             default_fontsize + 10.0, submit_settings_colours, default_fontsize, "DICTIONARY PATH", fb_dictionary_input)
 
     ! Letter per tile input
     call fb_init_input_box(0.2, 0.4, 0.2, 0.05, fb_measure_width_with_text("TILES PER LETTER", default_fontsize), &
@@ -169,7 +171,10 @@ program BoggleGame
             !call init_button_interaction(submit_settings_button)
             call submit_settings_button%layout()
             call submit_settings_button%update(cursor)
-            call init_input_interaction(file_input)
+            !call init_input_interaction(file_input)
+            call fb_dictionary_input%layout()
+            call fb_dictionary_input%update(cursor)
+
             call fb_tile_input%layout()
             call fb_tile_input%update(cursor)
             call init_input_interaction(grid_row_input, num_key)
@@ -212,7 +217,7 @@ program BoggleGame
                   write (grid_col_input_err_msg_str, '(A, I0)') "Error setting grid col input, it is left as ", grid_col
                     call create_message(grid_input_err_message, grid_col_input_err_msg_str, MESSAGE_DURATION, RED)
                 end if
-                call new_grid_reset_state(file_input%string, dict_err_msg)
+                call new_grid_reset_state(fb_dictionary_input%text, dict_err_msg)
             end if
         case (gameplay_screen)
             call set_exit_key(KEY_ESCAPE)
@@ -294,7 +299,11 @@ program BoggleGame
                               get_screen_width()/2 - logo_texture%width/2, &
                               get_screen_height()/2 - logo_texture%height/2, WHITE)
         case (settings_screen)
-            call draw_update_input(file_input)
+            !call draw_update_input(file_input)
+            call fb_dictionary_input%layout()
+            call fb_dictionary_input%draw()
+
+            call fb_tile_input%layout()
             call fb_tile_input%draw()
             !call draw_update_input(tile_input)
             call draw_update_input(grid_row_input)
@@ -303,16 +312,16 @@ program BoggleGame
             call submit_settings_button%draw()
             call draw_text(f_c_str("Press 'Update Settings' to start a new game with your updated settings."), &
                            int(submit_settings_button%rect%x), &
-                           int(submit_settings_button%rect%y + submit_settings_button%rect%height + 20), 20, RED)
+                       int(submit_settings_button%rect%y + submit_settings_button%rect%height + 20), hint_fontsize, RED)
 
             call draw_text(f_c_str("Press ESC to go to gameplay without saving."), &
                            int(submit_settings_button%rect%x), &
-                           int(submit_settings_button%rect%y + submit_settings_button%rect%height + 40), 20, RED)
+                       int(submit_settings_button%rect%y + submit_settings_button%rect%height + 40), hint_fontsize, RED)
 
-            call draw_text(f_c_str("Press BACKSPACE to delete chars..."), int(file_input%rect%x), &
-                           int(file_input%rect%y + file_input%rect%height + 40), 20, GRAY)
-            call draw_text(f_c_str("Leave blank for default dictionary"), int(file_input%rect%x), &
-                           int(file_input%rect%y + file_input%rect%height + 20), 20, GRAY)
+            call draw_text(f_c_str("Press BACKSPACE to delete chars..."), int(fb_dictionary_input%rect%x), &
+                           int(fb_dictionary_input%rect%y + fb_dictionary_input%rect%height + 40), hint_fontsize, GRAY)
+            call draw_text(f_c_str("Leave blank for default dictionary"), int(fb_dictionary_input%rect%x), &
+                           int(fb_dictionary_input%rect%y + fb_dictionary_input%rect%height + 20), hint_fontsize, GRAY)
             call draw_message(tile_input_err_message)
             call draw_message(grid_input_err_message)
         case (gameplay_screen)
