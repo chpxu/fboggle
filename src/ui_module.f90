@@ -25,10 +25,14 @@ module ui_module
     public :: init_input_interaction, create_input_box, draw_update_input
     public :: button_type, init_button_interaction, create_button, draw_update_button
 
+    public :: fb_measure_width_with_text
     public :: colour_pair_type
-    public :: fb_button_type, fb_create_button
+    public :: fb_button_type, fb_create_button, fb_input_box, fb_digits_input_box, fb_init_input_box
+    public :: def_cursor, text_cursor
     integer(c_int), parameter :: max_input_length = 1024
 
+    integer(c_int), parameter :: def_cursor = MOUSE_CURSOR_DEFAULT
+    integer(c_int), parameter :: text_cursor = MOUSE_CURSOR_IBEAM
     type :: colour_pair_type
         type(color_type) :: fg, bg
     end type colour_pair_type
@@ -48,6 +52,7 @@ module ui_module
         !> Hovered/selected state
         logical :: hovered = .false.
         logical :: selected = .false.
+        real(c_float) :: scale_x, scale_y, scale_w, scale_h, min_width, min_height
 
     contains
         !> `update` procedure, every UI element must be able to update its own state
@@ -70,16 +75,28 @@ module ui_module
             class(fb_base_ui_element), intent(in) :: self
         end subroutine draw_ui
     end interface
+    !abstract interface
+    !    subroutine button_action(self)
+    !        import :: fb_button_type
+    !        class(fb_button_type), intent(in) :: self
+    !    end subroutine button_action
+    !end interface
 
-    !> Declares a generic input box
+    !> type fb_input_box: Declares a generic character input box
     type, extends(fb_base_ui_element) :: fb_input_box
+        !> [TODO:description]
         character(len=:), allocatable :: text, prompt
-        real(c_float) :: scale_x, scale_y, scale_w, scale_h, min_width, min_height
+        !> [TODO:description]
+        !> [TODO:description]
         integer :: max_length = max_input_length
     contains
+        !> [[accepts_alphanum(proc)]]: [TODO:description]
         procedure :: accepts => accepts_alphanum
-        procedure :: layout => fb_input_box_dimensions
+        !> [[fb_input_box_dimensions(proc)]]: [TODO:description]
+        procedure :: layout => fb_calc_rect_scaling_dims
+        !> [[fb_update_text_on_keypress(proc)]]: [TODO:description]
         procedure :: handle_input => fb_update_text_on_keypress
+        !> [[fb_draw_text_on_keypress(proc)]]: [TODO:description]
         procedure :: draw => fb_draw_text_on_keypress
 
     end type fb_input_box
@@ -94,12 +111,17 @@ module ui_module
     !> Declares a button: it is an interactable UI element with hovered/selected state
     !> It has no user text input
     type, extends(fb_base_ui_element) :: fb_button_type
+        !> Button text
         character(len=:), allocatable :: text
+        !> [[colour_pair_type]]: background and foreground colours for mouse hover
+        !> and selected states
         type(colour_pair_type) :: hover_colours, sel_colours
-        real(c_float) :: scale_x, scale_y
     contains
+        !> [[fb_button_dimensions(proc)]]: [TODO:description]
         procedure :: layout => fb_button_dimensions
+        !> [[fb_button_click(proc)]]: [TODO:description]
         procedure :: handle_input => fb_button_click
+        !> [[fb_button_draw(proc)]]: [TODO:description]
         procedure :: draw => fb_button_draw
     end type fb_button_type
 
@@ -147,6 +169,14 @@ module ui_module
         type(color_type) :: fg_colour, bg_colour
     end type counter_type
 contains
+    function fb_measure_width_with_text(text, fontsize) result(s)
+        implicit none
+        character(len=*), intent(in) :: text
+        integer(c_int), intent(in) :: fontsize
+        real(c_float) :: s
+        s = real(measure_text(f_c_str(text), fontsize), c_float)
+    end function fb_measure_width_with_text
+
     subroutine update(self, cursor)
         implicit none
         class(fb_base_ui_element), intent(inout) :: self
@@ -204,12 +234,14 @@ contains
 
     end subroutine fb_calc_rect_dims
 
-    subroutine fb_init_input_box(scale_x, scale_y, scale_w, scale_h, min_w, min_h, colours, fontsize, input_box_object)
+    subroutine fb_init_input_box(scale_x, scale_y, scale_w, scale_h, min_w, min_h, colours, fontsize, prompt, input_box_object)
         implicit none
         integer(c_int), intent(in) :: fontsize
         real(c_float), intent(in) :: scale_x, scale_y, scale_w, scale_h, min_w, min_h
         type(colour_pair_type), intent(in) :: colours
-        type(fb_input_box), intent(inout) :: input_box_object
+        class(fb_input_box), intent(inout) :: input_box_object
+        character(len=*), intent(in) :: prompt
+        input_box_object%prompt = prompt
         input_box_object%min_height = min_h
         input_box_object%min_width = min_w
         input_box_object%base_colours%fg = colours%fg
@@ -221,7 +253,7 @@ contains
         input_box_object%scale_h = scale_h
     end subroutine fb_init_input_box
 
-    subroutine fb_input_box_dimensions(self)
+    subroutine fb_calc_rect_scaling_dims(self)
         implicit none
         class(fb_input_box), intent(inout) :: self
 
@@ -229,7 +261,7 @@ contains
         self%rect%y = nint(get_screen_height()*self%scale_y)
         self%rect%width = max(self%min_width, self%scale_w*get_screen_width())
         self%rect%height = max(self%min_height, self%scale_h*get_screen_height())
-    end subroutine fb_input_box_dimensions
+    end subroutine fb_calc_rect_scaling_dims
 
     subroutine fb_update_text_on_keypress(self)
         implicit none
@@ -362,10 +394,12 @@ contains
     subroutine fb_button_click(self)
         implicit none
         class(fb_button_type), intent(inout) :: self
-
+        !procedure(button_action) :: action
         self%selected = .false.
         if (self%hovered) self%selected = is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+        !if (self%selected) call action
     end subroutine fb_button_click
+
     !################# old code ########################
     ! do not delete until UI refactor works
     subroutine init_input_interaction(input_box, key_filter)

@@ -52,6 +52,7 @@ program BoggleGame
     integer(c_int) :: win_w, win_h, i, j, k, n_selected
     integer(c_int) :: margin_x, margin_y, gap_x, gap_y
     integer(c_int) :: x, y, tile_w, tile_h, last_tile
+    integer(c_int), parameter :: default_fontsize = 40, hint_fontsize = 20, message_fontsize = 30, small_fontsize = 10
     real(c_float) :: grid_w, grid_h
     character(len=max_input_length) :: dict_err_msg
     integer(c_int) :: cursor
@@ -62,6 +63,8 @@ program BoggleGame
 
     ! Logo    ! Settings screen
     type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
+    type(fb_input_box) :: fb_file_input
+    type(fb_digits_input_box) :: fb_tile_input, fb_grid_row_input, fb_grid_col_input
     type(fb_button_type) :: submit_settings_button
     type(colour_pair_type) :: submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours
     ! Message toasts
@@ -110,7 +113,12 @@ program BoggleGame
     title_timer = 0.0
     ! Pre-generate grid by default in the background on the first pass
     call new_grid_reset_state(dict_err_msg_obj=dict_err_msg)
-
+    submit_settings_colours%fg = MAROON
+    submit_settings_colours%bg = LIGHTGRAY
+    submit_settings_hover_colours%fg = BLUE
+    submit_settings_hover_colours%bg = LIGHTGRAY
+    submit_settings_sel_colours%fg = MAROON
+    submit_settings_sel_colours%bg = GOLD
     ! Load settings objects in the background
     call create_input_box(0.2, 0.2, 0.2, 0.05, real(measure_text(f_c_str("DICTIONARY PATH"), 40), c_float), 50.0, &
                           MAROON, LIGHTGRAY, 40, "DICTIONARY PATH", file_input)
@@ -119,25 +127,21 @@ program BoggleGame
     !                       MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
 
     ! Letter per tile input
-
-    call create_input_box(0.2, 0.4, 0.2, 0.05, real(measure_text(f_c_str("TILES PER LETTER"), 40), c_float), 50.0, &
-                          MAROON, LIGHTGRAY, 40, "TILES PER LETTER", tile_input)
+    call fb_init_input_box(0.2, 0.4, 0.2, 0.05, fb_measure_width_with_text("TILES PER LETTER", default_fontsize), &
+                  default_fontsize + 10.0, submit_settings_colours, default_fontsize, "TILES PER LETTER", fb_tile_input)
+    fb_tile_input%cursor = text_cursor
+    !call create_input_box(0.2, 0.4, 0.2, 0.05, real(measure_text(f_c_str("TILES PER LETTER"), default_fontsize), c_float),  default_fontsize + 10.0, &
+    !MAROON, LIGHTGRAY, default_fontsize, "TILES PER LETTER", tile_input)
 
     ! Grid size inputs
-    call create_input_box(0.2, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), 50.0, &
-                          MAROON, LIGHTGRAY, 40, "ROWS", grid_row_input)
-    call create_input_box(0.5, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), 50.0, &
-                          MAROON, LIGHTGRAY, 40, "COLUMNS", grid_col_input)
+ call create_input_box(0.2, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), default_fontsize + 10.0, &
+                          MAROON, LIGHTGRAY, default_fontsize, "ROWS", grid_row_input)
+ call create_input_box(0.5, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), default_fontsize + 10.0, &
+                          MAROON, LIGHTGRAY, default_fontsize, "COLUMNS", grid_col_input)
     ! Submit settings button
     !call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
     !                  MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
     !call submit_settings_button%layout()
-    submit_settings_colours%fg = MAROON
-    submit_settings_colours%bg = LIGHTGRAY
-    submit_settings_hover_colours%fg = BLUE
-    submit_settings_hover_colours%bg = LIGHTGRAY
-    submit_settings_sel_colours%fg = MAROON
-    submit_settings_sel_colours%bg = GOLD
     call fb_create_button(0.65, 0.8, &
                           submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours, &
                           "Update Settings", 50, submit_settings_button)
@@ -162,11 +166,12 @@ program BoggleGame
 
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
 
-            cursor = MOUSE_CURSOR_DEFAULT
             !call init_button_interaction(submit_settings_button)
             call submit_settings_button%layout()
             call submit_settings_button%update(cursor)
             call init_input_interaction(file_input)
+            call fb_tile_input%layout()
+            call fb_tile_input%update(cursor)
             call init_input_interaction(grid_row_input, num_key)
             call init_input_interaction(grid_col_input, num_key)
             call init_input_interaction(tile_input, posint_num_key)
@@ -176,9 +181,9 @@ program BoggleGame
                 ! if it is not numeric, max_tile_size left in previous state
                 if (max_tile_size > MAX_WORD_LENGTH) &
               call create_message(too_long_message, "Tile size cannot be longer than every word", MESSAGE_DURATION, RED)
-                if (verify(tile_input%string(1:len_trim(tile_input%string)), "0123456789") == 0 &
-                    .and. len_trim(tile_input%string) > 0) then
-                    read (tile_input%string, *) max_tile_size
+                if (verify(fb_tile_input%text(1:len_trim(fb_tile_input%text)), "0123456789") == 0 &
+                    .and. len_trim(fb_tile_input%text) > 0) then
+                    read (fb_tile_input%text, *) max_tile_size
                     ! Avoids max_tile_size being set to 0
                     max_tile_size = max(int(1, idp), max_tile_size)
                 else
@@ -290,7 +295,8 @@ program BoggleGame
                               get_screen_height()/2 - logo_texture%height/2, WHITE)
         case (settings_screen)
             call draw_update_input(file_input)
-            call draw_update_input(tile_input)
+            call fb_tile_input%draw()
+            !call draw_update_input(tile_input)
             call draw_update_input(grid_row_input)
             call draw_update_input(grid_col_input)
             !call draw_update_button(get_screen_width()*0.5, get_screen_height()*0.8, submit_settings_button)
