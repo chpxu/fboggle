@@ -16,7 +16,7 @@
 !!  CREATION DATE
 !!   04/12/2026
 !!  MODIFICATION HISTORY
-
+!!   30/12/2026 chpxu: adjust font-resizing algorithm to avoid crash on small windows
 module tile_module
 
     use, intrinsic :: iso_c_binding, only: c_int
@@ -53,16 +53,13 @@ contains
         type(vector2_type) :: font_position, text_size
         real(c_float), parameter :: font_spacing = 2.0
         integer(c_int), parameter :: min_font_size = 10, font_step = 1
-
         font_size = int(floor(0.8*height), c_int)
         font_size = max(min_font_size, font_size - mod(font_size, font_step))
         do
             text_size = measure_text_ex(c059_bold, f_c_str(text), &
                                         real(font_size, c_float), font_spacing)
             if (text_size%x <= 1.0*width .or. font_size <= min_font_size) exit
-            font_size = int(floor(1.0*height), c_int)
-            font_size = max(min_font_size, font_size - mod(font_size, font_step))
-            !font_size = font_size - 2
+            font_size = font_size - font_step
         end do
         font_position%x = real(nint(real(pos_x, c_float) + 0.5*(width - text_size%x)), c_float)
         font_position%y = real(nint(real(pos_y, c_float) + 0.5*(height - text_size%y)), c_float)
@@ -86,9 +83,8 @@ contains
             bg_colour = static_bg_colour
             fg_colour = static_fg_colour
         end if
-
         call draw_rectangle(tile%x, tile%y, tile%width, tile%height, bg_colour)
-        call draw_tile_text(f_c_str(tile%letters), tile%x, tile%y, tile%width, tile%height, fg_colour)
+        call draw_tile_text(tile%letters, tile%x, tile%y, tile%width, tile%height, fg_colour)
     end subroutine draw_tile
 
     subroutine cursor_over_tile(tile)

@@ -174,7 +174,7 @@ contains
         character(len=*), intent(in) :: text
         integer(c_int), intent(in) :: fontsize
         real(c_float) :: s
-        s = real(measure_text(f_c_str(text), fontsize), c_float)
+        s = real(measure_text(f_c_str(trim(text)), fontsize), c_float)
     end function fb_measure_width_with_text
 
     subroutine update(self, cursor)
@@ -242,6 +242,7 @@ contains
         class(fb_input_box), intent(inout) :: input_box_object
         character(len=*), intent(in) :: prompt
         input_box_object%prompt = prompt
+        input_box_object%text = ""
         input_box_object%min_height = min_h
         input_box_object%min_width = min_w
         input_box_object%base_colours%fg = colours%fg

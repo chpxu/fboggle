@@ -62,7 +62,7 @@ program BoggleGame
     !end type num_key_type
 
     ! Logo    ! Settings screen
-    type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
+    !type(input_box_type) :: file_input, tile_input, grid_row_input, grid_col_input
     type(fb_input_box) :: fb_dictionary_input
     type(fb_digits_input_box) :: fb_tile_input, fb_grid_row_input, fb_grid_col_input
     type(fb_button_type) :: submit_settings_button
@@ -70,7 +70,6 @@ program BoggleGame
     ! Message toasts
     type(message_type) :: too_short_message, not_word_message, found_word_message, &
                           duplicate_word_message, &
-                          tile_input_err_message, grid_input_err_message, &
                           too_long_message
 
     character(len=128) :: tile_input_err_msg_str, grid_row_input_err_msg_str, grid_col_input_err_msg_str
@@ -87,10 +86,10 @@ program BoggleGame
     call init_window(SCREEN_WIDTH, SCREEN_HEIGHT, f_c_str('fBoggle'))
     call set_target_fps(60)
 
+    call set_window_min_size(640_c_int, 480_c_int)
     ! Initalise variables
     key_sel_row = 0
     key_sel_col = 0
-    !fboggle_logo = load_image(f_c_str("/fboggle2.svg"))
     ! Was initialised in assets_module.f90, must be unloaded as it has been loaded into texture
     call load_assets()
     found_word_counter = 0
@@ -120,31 +119,20 @@ program BoggleGame
     submit_settings_sel_colours%fg = MAROON
     submit_settings_sel_colours%bg = GOLD
     ! Load settings objects in the background
-    !call create_input_box(0.2, 0.2, 0.2, 0.05, real(measure_text(f_c_str("DICTIONARY PATH"), 40), c_float), 50.0, &
-    !                     MAROON, LIGHTGRAY, 40, "DICTIONARY PATH", file_input)
-    ! call create_input_box(real(get_screen_width()/5), real(get_screen_height()/5), &
-    !                       amax1(600.0, real(get_screen_width()/5)), 50.0_c_float, 0.1,&
-    !                       MAROON, LIGHTGRAY, 40, "Dictionary", file_input)
     call fb_init_input_box(0.2, 0.2, 0.2, 0.05, fb_measure_width_with_text("DICTIONART PATH", default_fontsize), &
              default_fontsize + 10.0, submit_settings_colours, default_fontsize, "DICTIONARY PATH", fb_dictionary_input)
 
     ! Letter per tile input
     call fb_init_input_box(0.2, 0.4, 0.2, 0.05, fb_measure_width_with_text("TILES PER LETTER", default_fontsize), &
                   default_fontsize + 10.0, submit_settings_colours, default_fontsize, "TILES PER LETTER", fb_tile_input)
-    fb_tile_input%cursor = text_cursor
-    !call create_input_box(0.2, 0.4, 0.2, 0.05, real(measure_text(f_c_str("TILES PER LETTER"), default_fontsize), c_float),  default_fontsize + 10.0, &
-    !MAROON, LIGHTGRAY, default_fontsize, "TILES PER LETTER", tile_input)
-
     ! Grid size inputs
- call create_input_box(0.2, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), default_fontsize + 10.0, &
-                          MAROON, LIGHTGRAY, default_fontsize, "ROWS", grid_row_input)
- call create_input_box(0.5, 0.6, 0.2, 0.05, real(measure_text(f_c_str("ROWS"), 40), c_float), default_fontsize + 10.0, &
-                          MAROON, LIGHTGRAY, default_fontsize, "COLUMNS", grid_col_input)
+    call fb_init_input_box(0.2, 0.6, 0.2, 0.05, fb_measure_width_with_text("ROWS", default_fontsize), &
+                          default_fontsize + 10.0, submit_settings_colours, default_fontsize, "ROWS", fb_grid_row_input)
+    call fb_init_input_box(0.5, 0.6, 0.2, 0.05, fb_measure_width_with_text("ROWS", default_fontsize), &
+                       default_fontsize + 10.0, submit_settings_colours, default_fontsize, "COLUMNS", fb_grid_col_input)
+
     ! Submit settings button
-    !call create_button(real(get_screen_width()/2), real(get_screen_height()*0.8), &
-    !                  MAROON, LIGHTGRAY, BLUE, LIGHTGRAY, MAROON, BLACK, "Update Settings", 50, submit_settings_button)
-    !call submit_settings_button%layout()
-    call fb_create_button(0.65, 0.8, &
+    call fb_create_button(0.5, 0.8, &
                           submit_settings_colours, submit_settings_hover_colours, submit_settings_sel_colours, &
                           "Update Settings", 50, submit_settings_button)
         !! Game Window loop begins
@@ -168,19 +156,19 @@ program BoggleGame
 
             if (is_key_pressed(KEY_ESCAPE)) current_screen = gameplay_screen
 
-            !call init_button_interaction(submit_settings_button)
-            call submit_settings_button%layout()
-            call submit_settings_button%update(cursor)
-            !call init_input_interaction(file_input)
             call fb_dictionary_input%layout()
             call fb_dictionary_input%update(cursor)
 
             call fb_tile_input%layout()
             call fb_tile_input%update(cursor)
-            call init_input_interaction(grid_row_input, num_key)
-            call init_input_interaction(grid_col_input, num_key)
-            call init_input_interaction(tile_input, posint_num_key)
+            call fb_grid_row_input%layout()
+            call fb_grid_row_input%update(cursor)
+            call fb_grid_col_input%layout()
+            call fb_grid_col_input%update(cursor)
             ! Update settings -> new dictionary and grid
+            call submit_settings_button%layout()
+            call submit_settings_button%update(cursor)
+
             if (submit_settings_button%selected) then
                 ! TODO: can I simplifiy this?
                 ! if it is not numeric, max_tile_size left in previous state
@@ -191,31 +179,22 @@ program BoggleGame
                     read (fb_tile_input%text, *) max_tile_size
                     ! Avoids max_tile_size being set to 0
                     max_tile_size = max(int(1, idp), max_tile_size)
-                else
-                    write (tile_input_err_msg_str, '(A, I0)') "Error setting tile input, it is left as ", max_tile_size
-                    call create_message(tile_input_err_message, tile_input_err_msg_str, MESSAGE_DURATION, RED)
                 end if
                 ! If grid row is error
-                if (verify(grid_row_input%string(1:len_trim(grid_row_input%string)), "0123456789") == 0 &
-                    .and. len_trim(grid_row_input%string) > 0) then
-                    read (grid_row_input%string, *) grid_row
+                if (verify(fb_grid_row_input%text(1:len_trim(fb_grid_row_input%text)), "0123456789") == 0 &
+                    .and. len_trim(fb_grid_row_input%text) > 0) then
+                    read (fb_grid_row_input%text, *) grid_row
                     ! minimum is 4x4 grid for Boggle
                     grid_row = max(4, grid_row)
 
-                else
-                  write (grid_row_input_err_msg_str, '(A, I0)') "Error setting grid row input, it is left as ", grid_row
-                    call create_message(grid_input_err_message, grid_row_input_err_msg_str, MESSAGE_DURATION, RED)
                 end if
 
                 ! If grid col is error
-                if (verify(grid_col_input%string(1:len_trim(grid_col_input%string)), "0123456789") == 0 &
-                    .and. len_trim(grid_col_input%string) > 0) then
-                    read (grid_col_input%string, *) grid_col
+                if (verify(fb_grid_col_input%text(1:len_trim(fb_grid_col_input%text)), "0123456789") == 0 &
+                    .and. len_trim(fb_grid_col_input%text) > 0) then
+                    read (fb_grid_col_input%text, *) grid_col
                     ! minimum is 4x4 grid for Boggle
                     grid_col = max(4, grid_col)
-                else
-                  write (grid_col_input_err_msg_str, '(A, I0)') "Error setting grid col input, it is left as ", grid_col
-                    call create_message(grid_input_err_message, grid_col_input_err_msg_str, MESSAGE_DURATION, RED)
                 end if
                 call new_grid_reset_state(fb_dictionary_input%text, dict_err_msg)
             end if
@@ -231,8 +210,8 @@ program BoggleGame
             ! Whatever space remains is divided evenly among the tiles
             grid_w = real(win_w*0.8 - 2*margin_x - (grid_row - 1)*gap_x)
             grid_h = real(win_h*0.8 - 2*margin_y - (grid_col - 1)*gap_y)
-            tile_w = max(1, int(grid_w/grid_col, c_int))
-            tile_h = max(1, int(grid_h/grid_row, c_int))
+            tile_w = max(1, int(grid_w/grid_row, c_int))
+            tile_h = max(1, int(grid_h/grid_col, c_int))
 
             do i = 1, grid_row
                 do j = 1, grid_col
@@ -299,16 +278,15 @@ program BoggleGame
                               get_screen_width()/2 - logo_texture%width/2, &
                               get_screen_height()/2 - logo_texture%height/2, WHITE)
         case (settings_screen)
-            !call draw_update_input(file_input)
             call fb_dictionary_input%layout()
             call fb_dictionary_input%draw()
 
             call fb_tile_input%layout()
             call fb_tile_input%draw()
-            !call draw_update_input(tile_input)
-            call draw_update_input(grid_row_input)
-            call draw_update_input(grid_col_input)
-            !call draw_update_button(get_screen_width()*0.5, get_screen_height()*0.8, submit_settings_button)
+            call fb_grid_row_input%layout()
+            call fb_grid_row_input%draw()
+            call fb_grid_col_input%layout()
+            call fb_grid_col_input%draw()
             call submit_settings_button%draw()
             call draw_text(f_c_str("Press 'Update Settings' to start a new game with your updated settings."), &
                            int(submit_settings_button%rect%x), &
@@ -322,8 +300,12 @@ program BoggleGame
                            int(fb_dictionary_input%rect%y + fb_dictionary_input%rect%height + 40), hint_fontsize, GRAY)
             call draw_text(f_c_str("Leave blank for default dictionary"), int(fb_dictionary_input%rect%x), &
                            int(fb_dictionary_input%rect%y + fb_dictionary_input%rect%height + 20), hint_fontsize, GRAY)
-            call draw_message(tile_input_err_message)
-            call draw_message(grid_input_err_message)
+            call draw_text(f_c_str("Default is 1"), int(fb_tile_input%rect%x), &
+                           int(fb_tile_input%rect%y + fb_tile_input%rect%height + 20), hint_fontsize, GRAY)
+            call draw_text(f_c_str("Minimum and default is 4"), int(fb_grid_row_input%rect%x), &
+                           int(fb_grid_row_input%rect%y + fb_grid_row_input%rect%height + 20), hint_fontsize, GRAY)
+            call draw_text(f_c_str("Minimum and default is 4"), int(fb_grid_col_input%rect%x), &
+                           int(fb_grid_col_input%rect%y + fb_grid_col_input%rect%height + 20), hint_fontsize, GRAY)
         case (gameplay_screen)
             do k = 1, grid_row*grid_col
                 call draw_tile(all_tiles(k), LIGHTGRAY, BLACK)
@@ -359,7 +341,6 @@ contains
             allocate (character(len=max_tile_size) :: all_tiles(i)%letters)
 
         end do
-
         call generate_letter_grid(int(dimen, idp), tile_array)
 
         do i = 1, grid_row
@@ -368,6 +349,7 @@ contains
                 all_tiles(k)%letters = to_upper(trim(tile_array(i, j)))
             end do
         end do
+
         call neighbour_lists(all_tiles, grid_row, grid_col)
         if (present(filepath)) then
             call load_dictionary_and_words(filepath, tile_array, dict_err_msg_obj)
