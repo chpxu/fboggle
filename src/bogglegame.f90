@@ -48,7 +48,6 @@ program BoggleGame
     integer, parameter :: SCREEN_HEIGHT = 450
     real(c_float), parameter :: MARGIN_FRAC = 0.05
     real(c_float), parameter :: GAP_FRAC = 0.015
-    real(c_double), parameter :: MESSAGE_DURATION = 1
     integer(c_int) :: win_w, win_h, i, j, k, n_selected
     integer(c_int) :: margin_x, margin_y, gap_x, gap_y
     integer(c_int) :: x, y, tile_w, tile_h, last_tile
@@ -231,30 +230,10 @@ program BoggleGame
 
             ! Required so string is not filled with junk
             user_word = ' '
+
             if (is_key_pressed(KEY_ENTER) .and. n_selected > 0) then
-                call form_word_from_tiles(selected, user_word)
-                if (len_trim(user_word) < MIN_WORD_LENGTH) then
-                    call create_message(too_short_message, "Word is too short!", MESSAGE_DURATION, RED)
-                else
-                    is_user_word_in_grid = confirm_found(user_word, found_words)
-                    already_found = .false.
-                    if (found_word_counter > 0) &
-                        already_found = any(found_words_game(1:found_word_counter) == user_word)
-
-                    if (.not. is_user_word_in_grid) then
-                        call create_message(not_word_message, "This is not a word!", MESSAGE_DURATION, RED)
-                    else if (already_found) then
-                      call create_message(duplicate_word_message, "You already found this word!", MESSAGE_DURATION, RED)
-                    else
-                        found_word_counter = found_word_counter + 1
-                        call create_message(found_word_message, "Nice! You found a word!", MESSAGE_DURATION, GREEN)
-                        found_words_game(found_word_counter) = user_word
-                    end if
-                end if
-
-                selected = 0
-                all_tiles%order = 0
-                n_selected = 0
+                call word_submission(n_selected, user_word, found_word_counter, selected, &
+                                     too_short_message, found_word_message, duplicate_word_message, not_word_message)
             end if
 
         end select
@@ -462,4 +441,96 @@ contains
         !end do
 
     end subroutine load_dictionary_and_words
+    !> -------------------------------------------------------------------
+    !> subroutine word_submission
+    !> -------------------------------------------------------------------
+    !!
+    !! ### NAME
+    !! word_submission
+    !!
+    !! ### USAGE
+    !! `call word_submission(n_selected, user_word, found_word_counter, selected, too_short_message,
+    !!    &found_word_message, duplicate_word_message, not_word_message)`
+    !!
+    !! ### PURPOSE
+    !!  Submits notifications via [[message_module:create_message]] for fail and successful word founds
+    !!  Allocates correct `user_found` words to an array
+    !!
+    !! ### INPUTS
+    !! ```fortran
+    !! integer(c_int), intent(inout) :: n_selected
+    !! character(len=*), intent(inout) :: user_word
+    !! integer(c_int), intent(inout) :: found_word_counter
+    !! integer(c_int), intent(inout) :: selected(:)
+    !! type(message_type), intent(inout) :: too_short_message
+    !! type(message_type), intent(inout) :: found_word_message
+    !! type(message_type), intent(inout) :: duplicate_word_message
+    !! type(message_type), intent(inout) :: not_word_message
+    !! ```
+    !!
+    !! ### USES
+    !! ```fortran
+    !! use, intrinsic :: iso_c_binding, only: c_int
+    !! use raylib, only: RED, GREEN, KEY_ENTER, is_key_pressed
+    !! use global_module, only: MIN_WORD_LENGTH, found_words_game, is_user_word_in_grid, already_found
+    !! use search_module, only: confirm_found
+    !! use message_module, only: message_type, MESSAGE_DURATION, create_message
+    !! use tile_module, only: form_word_from_tiles, all_tiles
+    !! ```
+    !!
+    !! ### AUTHOR
+    !! chpxu
+    !!
+    !! ### CREATION DATE
+    !! 31/12/2026
+    !!
+    !! ### MODIFICATION HISTORY
+    !! - 31/12/2026 chpxu:
+    subroutine word_submission(num_sel, candidate_word, found_word_count, tiles_selected, &
+                               too_short_msg, found_word_msg, dup_word_msg, not_word_msg)
+        use, intrinsic :: iso_c_binding, only: c_int
+        !use :: raylib, only:RED, GREEN, KEY_ENTER, is_key_pressed
+        use global_module, only: MIN_WORD_LENGTH, found_words_game, is_user_word_in_grid, already_found
+        use search_module, only: confirm_found
+        use message_module, only: message_type, MESSAGE_DURATION, create_message
+        use tile_module, only: form_word_from_tiles, all_tiles
+        implicit none
+        integer(c_int), intent(inout) :: num_sel, found_word_count, tiles_selected(:)
+        character(len=*), intent(inout) :: candidate_word
+        type(message_type), intent(inout) :: too_short_msg, not_word_msg, found_word_msg, &
+                                             dup_word_msg
+
+        call form_word_from_tiles(tiles_selected, candidate_word)
+        if (len_trim(candidate_word) < MIN_WORD_LENGTH) then
+            call create_message(too_short_message, "Word is too short!", MESSAGE_DURATION, RED)
+            call reset_tile_state(tiles_selected, num_sel)
+            return
+
+        end if
+        is_user_word_in_grid = confirm_found(candidate_word, found_words)
+        already_found = .false.
+        if (found_word_count > 0) &
+            already_found = any(found_words_game(1:found_word_count) == candidate_word)
+
+        if (.not. is_user_word_in_grid) then
+            call create_message(not_word_message, "This is not a word!", MESSAGE_DURATION, RED)
+        else if (already_found) then
+            call create_message(duplicate_word_message, "You already found this word!", MESSAGE_DURATION, RED)
+        else
+            found_word_count = found_word_count + 1
+            call create_message(found_word_message, "Nice! You found a word!", MESSAGE_DURATION, GREEN)
+            found_words_game(found_word_count) = candidate_word
+        end if
+        call reset_tile_state(tiles_selected, num_sel)
+    end subroutine word_submission
+    subroutine reset_tile_state(tiles_selected, num_sel)
+        use tile_module, only: all_tiles
+        implicit none
+
+        integer(c_int), intent(inout) :: num_sel, tiles_selected(:)
+        tiles_selected = 0
+        all_tiles%order = 0
+        num_sel = 0
+
+    end subroutine reset_tile_state
 end program BoggleGame

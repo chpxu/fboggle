@@ -200,7 +200,7 @@ contains
   !!  NAME
   !!   assign_points
   !!  USAGE
-  !!    assign_points(word) or assign_points([array of words])
+  !!    assign_points(word) or assign_points([array of words])A
   !!  PURPOSE
   !!    Given a word (sequence of tiles), calculate the number of points it should receive for the game
   !!    Note, it would be easier and more performant to simply have a running total,
@@ -239,4 +239,5 @@ contains
         end if
 
     end function assign_points
+
 end module words_module

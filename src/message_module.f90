@@ -5,7 +5,7 @@ module message_module
     implicit none
 
     private
-    public :: message_type
+    public :: message_type, MESSAGE_DURATION
     public :: create_message, draw_message
 
     type :: message_type
@@ -13,6 +13,8 @@ module message_module
         real(c_double) :: expiry
         type(color_type) :: colour
     end type
+
+    real(c_double), parameter :: MESSAGE_DURATION = 1
 contains
     subroutine create_message(message, text, duration, colour)
         character(len=*), intent(in) :: text
